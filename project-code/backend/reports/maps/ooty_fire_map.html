@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AgniShield — Ooty Fire Hotspots Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    #map { height: 100vh; width: 100vw; }
+    .legend { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); font-size: 12px; line-height: 1.6; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    const station = [11.42355, 76.684494];
+    const points = [{"id": "F001", "ep": 1, "lat": 11.39614, "lon": 76.68139, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-03-10 02:20:00", "dt_utc": "2024-03-09 20:50:00", "frp": 1.28, "bright": 306.12, "t31": 284.01, "bdiff": 22.11, "conf": "nominal", "temp": 13.0, "rh": 90.0, "wind": 5.0, "soil": 0.203, "sat_flag": false}, {"id": "F002", "ep": 2, "lat": 11.40193, "lon": 76.67511, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-03-18 14:17:00", "dt_utc": "2024-03-18 08:47:00", "frp": 3.82, "bright": 338.44, "t31": 294.12, "bdiff": 44.32, "conf": "nominal", "temp": 22.6, "rh": 33.0, "wind": 11.4, "soil": 0.209, "sat_flag": false}, {"id": "F003", "ep": 3, "lat": 11.40249, "lon": 76.67246, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-03-25 13:38:00", "dt_utc": "2024-03-25 08:08:00", "frp": 15.02, "bright": 350.7, "t31": 311.26, "bdiff": 39.44, "conf": "low", "temp": 23.2, "rh": 29.0, "wind": 14.8, "soil": 0.186, "sat_flag": false}, {"id": "F004", "ep": 3, "lat": 11.40303, "lon": 76.67597, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-03-25 13:38:00", "dt_utc": "2024-03-25 08:08:00", "frp": 5.46, "bright": 339.27, "t31": 308.33, "bdiff": 30.94, "conf": "low", "temp": 23.2, "rh": 29.0, "wind": 14.8, "soil": 0.186, "sat_flag": false}, {"id": "F005", "ep": 3, "lat": 11.40172, "lon": 76.67445, "sensor": "VIIRS-NOAA21", "dt_ist": "2024-03-25 14:10:00", "dt_utc": "2024-03-25 08:40:00", "frp": 9.46, "bright": 333.44, "t31": 303.73, "bdiff": 29.71, "conf": "nominal", "temp": 23.1, "rh": 31.0, "wind": 14.0, "soil": 0.186, "sat_flag": false}, {"id": "F006", "ep": 4, "lat": 11.42819, "lon": 76.67221, "sensor": "VIIRS-NOAA21", "dt_ist": "2024-04-06 13:45:00", "dt_utc": "2024-04-06 08:15:00", "frp": 3.09, "bright": 334.18, "t31": 307.93, "bdiff": 26.25, "conf": "low", "temp": 24.4, "rh": 22.0, "wind": 16.5, "soil": 0.16, "sat_flag": false}, {"id": "F007", "ep": 5, "lat": 11.43765, "lon": 76.69984, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-04-14 13:46:00", "dt_utc": "2024-04-14 08:16:00", "frp": 5.68, "bright": 339.1, "t31": 301.34, "bdiff": 37.76, "conf": "nominal", "temp": 23.5, "rh": 33.0, "wind": 12.6, "soil": 0.171, "sat_flag": false}, {"id": "F008", "ep": 6, "lat": 11.43709, "lon": 76.68034, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-04-23 14:18:00", "dt_utc": "2024-04-23 08:48:00", "frp": 9.55, "bright": 367.0, "t31": 297.54, "bdiff": 69.46, "conf": "high", "temp": 24.5, "rh": 27.0, "wind": 13.1, "soil": 0.168, "sat_flag": true}, {"id": "F009", "ep": 6, "lat": 11.436, "lon": 76.6754, "sensor": "MODIS-Aqua", "dt_ist": "2024-04-23 14:26:00", "dt_utc": "2024-04-23 08:56:00", "frp": 13.1, "bright": 324.2, "t31": 304.5, "bdiff": 19.7, "conf": "nominal", "temp": 24.5, "rh": 27.0, "wind": 13.1, "soil": 0.168, "sat_flag": false}, {"id": "F010", "ep": 7, "lat": 11.43788, "lon": 76.67913, "sensor": "VIIRS-NOAA20", "dt_ist": "2024-04-30 13:47:00", "dt_utc": "2024-04-30 08:17:00", "frp": 5.0, "bright": 331.3, "t31": 296.21, "bdiff": 35.09, "conf": "nominal", "temp": 25.6, "rh": 34.0, "wind": 13.4, "soil": 0.157, "sat_flag": false}, {"id": "F011", "ep": 8, "lat": 11.41514, "lon": 76.67327, "sensor": "VIIRS-NOAA21", "dt_ist": "2025-02-05 13:27:00", "dt_utc": "2025-02-05 07:57:00", "frp": 7.31, "bright": 334.89, "t31": 302.06, "bdiff": 32.83, "conf": "nominal", "temp": 19.6, "rh": 29.0, "wind": 9.2, "soil": 0.216, "sat_flag": false}, {"id": "F012", "ep": 8, "lat": 11.41542, "lon": 76.6722, "sensor": "VIIRS-NOAA21", "dt_ist": "2025-02-05 13:27:00", "dt_utc": "2025-02-05 07:57:00", "frp": 7.11, "bright": 337.87, "t31": 302.86, "bdiff": 35.01, "conf": "nominal", "temp": 19.6, "rh": 29.0, "wind": 9.2, "soil": 0.216, "sat_flag": false}, {"id": "F013", "ep": 9, "lat": 11.3834, "lon": 76.71491, "sensor": "VIIRS-NOAA20", "dt_ist": "2025-02-12 13:44:00", "dt_utc": "2025-02-12 08:14:00", "frp": 2.2, "bright": 334.67, "t31": 305.02, "bdiff": 29.65, "conf": "nominal", "temp": 21.4, "rh": 21.0, "wind": 11.2, "soil": 0.133, "sat_flag": false}, {"id": "F014", "ep": 10, "lat": 11.40173, "lon": 76.67107, "sensor": "VIIRS-NOAA20", "dt_ist": "2025-04-08 13:12:00", "dt_utc": "2025-04-08 07:42:00", "frp": 9.19, "bright": 343.64, "t31": 296.06, "bdiff": 47.58, "conf": "nominal", "temp": 21.9, "rh": 32.0, "wind": 15.9, "soil": 0.274, "sat_flag": false}];
+    const map = L.map("map").setView(station, 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    const confColor = { low: "#fecc5c", nominal: "#fd8d3c", high: "#bd0026" };
+    L.circleMarker(station, {
+      radius: 8, color: "#08519c", fillColor: "#3182bd", fillOpacity: 0.9, weight: 2
+    }).addTo(map).bindPopup("<b>Open-Meteo Station</b><br/>Elev: 2235.0 m<br/>11.42355, 76.684494");
+    points.forEach(p => {
+      const c = confColor[p.conf] || "#d73027";
+      const r = Math.max(6, Math.sqrt(p.frp) * 3.5);
+      const satNote = p.sat_flag ? "<br/><b>⚠ VIIRS 367 K Saturation</b>" : "";
+      L.circleMarker([p.lat, p.lon], {
+        radius: r, color: "#222", weight: 1, fillColor: c, fillOpacity: 0.85
+      }).addTo(map).bindPopup(
+        `<b>${p.id} (Episode E${p.ep})</b> — ${p.sensor}<br/>` +
+        `IST: ${p.dt_ist}<br/>UTC: ${p.dt_utc}<br/>` +
+        `FRP: <b>${p.frp} MW</b> | ΔT: ${p.bdiff} K<br/>` +
+        `Brightness: ${p.bright} K | T31: ${p.t31} K<br/>` +
+        `Confidence: ${p.conf}${satNote}<br/>` +
+        `Weather: ${p.temp}°C, ${p.rh}% RH, ${p.wind} km/h wind, soil ${p.soil}`
+      );
+    });
+    const legend = L.control({ position: "bottomright" });
+    legend.onAdd = () => {
+      const div = L.DomUtil.create("div", "legend");
+      div.innerHTML =
+        "<b>AgniShield Hotspots</b><br/>" +
+        '<span class="dot" style="background:#bd0026"></span>High confidence<br/>' +
+        '<span class="dot" style="background:#fd8d3c"></span>Nominal confidence<br/>' +
+        '<span class="dot" style="background:#fecc5c"></span>Low confidence<br/>' +
+        '<span class="dot" style="background:#3182bd"></span>Weather station<br/>' +
+        "<i>Circle size ∝ √FRP</i>";
+      return div;
+    };
+    legend.addTo(map);
+  </script>
+</body>
+</html>
