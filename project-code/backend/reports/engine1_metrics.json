@@ -1,0 +1,34 @@
+{
+  "model": "XGBoostClassifier (Calibrated)",
+  "train_rows": 8870,
+  "train_positives": 86,
+  "val_rows": 8790,
+  "val_positives": 30,
+  "val_roc_auc": 0.8746,
+  "val_pr_auc": 0.0151,
+  "val_f1": 0.0358,
+  "val_precision": 0.0185,
+  "val_recall": 0.5333,
+  "calibrated_thresholds": {
+    "medium": 0.0212,
+    "high": 0.0356,
+    "extreme": 0.3398
+  },
+  "top_feature_importances": {
+    "soil_moisture_mean": 0.3216,
+    "temp_max_c": 0.1525,
+    "elevation_m": 0.11,
+    "wind_speed_max_kmh": 0.0944,
+    "vpd_max_kpa": 0.0655,
+    "hist_fire_freq_30d": 0.0555,
+    "aspect_deg": 0.0384,
+    "precip_sum_mm": 0.0355
+  },
+  "prediction_date_ist": "2024-04-22",
+  "risk_category_counts": {
+    "Low": 1919,
+    "High": 1188,
+    "Extreme": 574,
+    "Medium": 415
+  }
+}

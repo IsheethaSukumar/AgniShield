@@ -17,12 +17,23 @@ PROCESSED_DIR = DATASET_DIR / "processed"
 CLEAN_DIR = PROCESSED_DIR / "cleaned"
 INTEGRATED_DIR = PROCESSED_DIR / "integrated"
 MODEL_READY_DIR = PROCESSED_DIR / "model_ready"
+UNIFIED_DATASET_PATH = PROCESSED_DIR / "unified_wildfire_dataset.csv"
+UNIFIED_SCHEMA_PATH = PROCESSED_DIR / "unified_dataset_schema.json"
+WILDFIRE_FEATURES_PATH = PROCESSED_DIR / "wildfire_features.csv"
+ENGINE1_SAMPLES_PATH = PROCESSED_DIR / "engine1_grid_samples.csv"
+ENGINE1_PREDICTIONS_PATH = PROCESSED_DIR / "engine1_grid_predictions.csv"
+ENGINE1_MODEL_PATH = BACKEND_ROOT / "models" / "engine1_xgboost.json"
+ENGINE1_METRICS_PATH = BACKEND_ROOT / "reports" / "engine1_metrics.json"
+ENGINE2_MODEL_PATH = BACKEND_ROOT / "models" / "engine2_spread_xgb.json"
+ENGINE2_METRICS_PATH = BACKEND_ROOT / "reports" / "engine2_metrics.json"
+ENGINE2_PREDICTIONS_PATH = PROCESSED_DIR / "engine2_spread_predictions.csv"
 
 # Alias kept for summary logging
 DATA_DIR = PROCESSED_DIR
 
 # EDA & reporting folders (under backend/reports)
 REPORTS_DIR = BACKEND_ROOT / "reports"
+FEATURE_CORRELATIONS_PATH = REPORTS_DIR / "feature_correlations.json"
 FIGURES_DIR = REPORTS_DIR / "figures"
 MAPS_DIR = REPORTS_DIR / "maps"
 
@@ -51,24 +62,23 @@ EPISODE_WINDOW_HOURS = 6.0
 
 # Model preparation defaults
 RANDOM_STATE = 42
-STRATIFIED_TEST_SIZE = 0.25
-TRAIN_YEAR = 2024
-TEST_START_YEAR = 2025
+TEST_SPLIT_RATIO = 0.20
+TRAIN_SPLIT_RATIO = 0.80
 
-FEATURE_COLUMNS: list[str] = [
-    "temp_mean_c", "temp_max_c", "temp_min_c", "temp_range_c",
-    "rh_mean_pct", "rh_min_pct",
-    "vpd_mean_kpa", "vpd_max_kpa",
-    "wind_speed_mean_kmh", "wind_speed_max_kmh", "wind_gust_max_kmh",
-    "precip_sum_mm", "rain_prev_7d_mm", "rain_prev_14d_mm", "rain_prev_30d_mm",
-    "days_since_rain_1mm",
-    "soil_moisture_mean", "soil_moisture_min", "soil_moisture_7d_mean",
-    "soil_moisture_change_7d",
-    "temp_max_7d_mean", "rh_min_7d_mean",
-    "fire_danger_proxy_max",
+WILDFIRE_MODEL_FEATURES: list[str] = [
+    "latitude", "longitude",
+    "temp_mean_c", "temp_max_c", "rh_mean_pct", "rh_min_pct",
+    "wind_speed_max_kmh", "wind_gust_max_kmh", "precip_sum_mm",
+    "soil_moisture_mean", "vpd_max_kpa",
+    "temp_risk_indicator", "humidity_dryness_indicator",
+    "wind_risk_indicator", "rainfall_dryness_indicator",
+    "vegetation_dryness_indicator", "composite_fire_risk_score",
+    "month", "day", "day_of_year", "season_code",
     "doy_sin", "doy_cos", "is_dry_season",
+    "dist_prev_fire_km", "nearby_hist_fires_30d", "nearby_hist_fires_all",
+    "days_since_prev_fire",
 ]
-TARGET_COLUMN = "fire_occurred"
+TARGET_COLUMN = "wildfire_risk_class"
 
 
 def ensure_dirs() -> None:

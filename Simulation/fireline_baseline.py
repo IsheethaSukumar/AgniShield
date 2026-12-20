@@ -1,4 +1,6 @@
+# pyrefly: ignore[missing-import]
 import matplotlib.pyplot as plt
+# pyrefly: ignore[missing-import]
 import numpy as np
 
 # Assuming 'grid' already has your single spark (1) from your previous script

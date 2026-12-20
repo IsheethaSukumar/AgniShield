@@ -4,30 +4,10 @@
       "files": {
         "firms_modis_c61_ooty_866818.csv": {
           "rows": 1,
-          "columns": [
-            "latitude",
-            "longitude",
-            "brightness",
-            "scan",
-            "track",
-            "acq_date",
-            "acq_time",
-            "satellite",
-            "instrument",
-            "confidence",
-            "version",
-            "bright_t31",
-            "frp",
-            "daynight",
-            "type"
-          ],
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
             "Aqua"
-          ],
-          "instruments": [
-            "MODIS"
           ],
           "date_range_utc": [
             "2024-04-23",
@@ -36,30 +16,10 @@
         },
         "firms_viirs_noaa20_375m_866819.csv": {
           "rows": 4,
-          "columns": [
-            "latitude",
-            "longitude",
-            "brightness",
-            "scan",
-            "track",
-            "acq_date",
-            "acq_time",
-            "satellite",
-            "instrument",
-            "confidence",
-            "version",
-            "bright_t31",
-            "frp",
-            "daynight",
-            "type"
-          ],
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
             "N21"
-          ],
-          "instruments": [
-            "VIIRS"
           ],
           "date_range_utc": [
             "2024-03-25",
@@ -68,30 +28,10 @@
         },
         "firms_viirs_noaa21_375m_866820.csv": {
           "rows": 9,
-          "columns": [
-            "latitude",
-            "longitude",
-            "brightness",
-            "scan",
-            "track",
-            "acq_date",
-            "acq_time",
-            "satellite",
-            "instrument",
-            "confidence",
-            "version",
-            "bright_t31",
-            "frp",
-            "daynight",
-            "type"
-          ],
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
             "N20"
-          ],
-          "instruments": [
-            "VIIRS"
           ],
           "date_range_utc": [
             "2024-03-09",
@@ -100,9 +40,6 @@
         }
       },
       "raw_total_rows": 14,
-      "dropped_missing": 0,
-      "dropped_duplicates": 0,
-      "dropped_invalid": 0,
       "cleaned_total_rows": 14,
       "filename_mismatches": [
         "firms_viirs_noaa20_375m_866819.csv contains satellite=['N21'] (expected N20)",
@@ -121,111 +58,55 @@
         "timezone_abbreviation": "GMT+5:30"
       },
       "raw_rows": 17568,
-      "null_cells": 0,
-      "exact_duplicates": 0,
-      "invalid_rows_removed": 0,
       "cleaned_rows": 17568,
+      "invalid_rows_removed": 0,
       "hourly_gaps": 0,
       "time_range_ist": [
         "2024-01-01 00:00:00",
         "2026-01-01 23:00:00"
-      ],
-      "iqr_extreme_values_retained": {
-        "temp_c": 132,
-        "rh_pct": 102,
-        "wind_speed_kmh": 532,
-        "wind_gust_kmh": 542,
-        "precip_mm": 2784,
-        "soil_moisture": 0
-      }
+      ]
     }
   },
   "integrated_counts": {
     "fire_detections": 14,
     "unique_fire_episodes": 10,
     "distinct_fire_dates_ist": 10,
-    "total_days": 732,
-    "non_fire_days": 722,
-    "fire_day_rate_pct": 1.366
+    "total_days": 732
   },
   "detections_by_sensor": {
     "VIIRS-NOAA20": 9,
     "VIIRS-NOAA21": 4,
     "MODIS-Aqua": 1
   },
-  "detections_by_confidence": {
-    "nominal": 10,
-    "low": 3,
-    "high": 1
-  },
-  "detections_by_daynight": {
-    "D": 13,
-    "N": 1
-  },
-  "detections_by_year_ist": {
-    "2024": 10,
-    "2025": 4
-  },
-  "fire_days_by_year_ist": {
-    "2024": 7,
-    "2025": 3,
-    "2026": 0
-  },
-  "frp_summary_mw": {
-    "min": 1.28,
-    "median": 6.39,
-    "mean": 6.95,
-    "max": 15.02,
-    "total": 97.27
-  },
   "fire_vs_nofire_weather": {
     "temp_max_c": {
       "fire_day_mean": 22.77,
       "nofire_day_mean": 19.475,
-      "fire_day_median": 22.9,
-      "nofire_day_median": 19.4,
       "corr_with_fire_occurred": 0.188
     },
     "rh_min_pct": {
       "fire_day_mean": 29.6,
       "nofire_day_mean": 58.69,
-      "fire_day_median": 29.0,
-      "nofire_day_median": 61.0,
       "corr_with_fire_occurred": -0.187
     },
     "vpd_max_kpa": {
       "fire_day_mean": 1.948,
       "nofire_day_mean": 0.965,
-      "fire_day_median": 1.979,
-      "nofire_day_median": 0.873,
       "corr_with_fire_occurred": 0.22
-    },
-    "wind_speed_max_kmh": {
-      "fire_day_mean": 13.33,
-      "nofire_day_mean": 12.622,
-      "fire_day_median": 13.3,
-      "nofire_day_median": 11.9,
-      "corr_with_fire_occurred": 0.017
     },
     "soil_moisture_mean": {
       "fire_day_mean": 0.19,
       "nofire_day_mean": 0.324,
-      "fire_day_median": 0.18,
-      "nofire_day_median": 0.357,
       "corr_with_fire_occurred": -0.171
     },
     "rain_prev_7d_mm": {
       "fire_day_mean": 6.23,
       "nofire_day_mean": 31.48,
-      "fire_day_median": 1.9,
-      "nofire_day_median": 18.75,
       "corr_with_fire_occurred": -0.086
     },
     "days_since_rain_1mm": {
       "fire_day_mean": 7.0,
       "nofire_day_mean": 2.449,
-      "fire_day_median": 4.5,
-      "nofire_day_median": 0.0,
       "corr_with_fire_occurred": 0.108
     }
   },

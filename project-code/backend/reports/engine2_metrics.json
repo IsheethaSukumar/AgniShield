@@ -1,0 +1,10 @@
+{
+  "model": "XGBoost_CA_Transition",
+  "note": "Trained on physics-bootstrapped neighbor transitions calibrated with real Ooty hourly weather (FIRMS lacks perimeter progression).",
+  "train_rows": 3600,
+  "test_rows": 900,
+  "positive_rate": 0.1224,
+  "test_roc_auc": 0.5849,
+  "test_f1": 0.0179,
+  "test_brier_score": 0.1081
+}

@@ -6,6 +6,10 @@ import unittest
 
 import pandas as pd
 
+from src.engine1_grid import CENTER_LAT, CENTER_LON, latlon_to_cell
+from src.engine1_xgboost import prob_to_risk_category
+from src.engine2_ca_physics import physics_spread_prob
+from src.step4_unify import _compute_days_since_prev_fire
 from src.utils import (
     assign_fire_episodes,
     compute_consecutive_dry_hours,
@@ -61,6 +65,24 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(compute_consecutive_dry_hours(precip_hr, 0.1).tolist(), [1, 2, 0, 1, 2, 3])
         precip_day = pd.Series([0.0, 2.0, 0.0, 0.5, 0.0])
         self.assertEqual(compute_days_since_rain(precip_day, 1.0).tolist(), [1, 0, 1, 2, 3])
+
+    def test_days_since_prev_fire_lagged(self) -> None:
+        s = pd.Series([0, 1, 0, 0, 1, 0])
+        self.assertEqual(_compute_days_since_prev_fire(s).tolist(), [999, 999, 1, 2, 3, 1])
+
+    def test_engine1_grid_and_risk_labels(self) -> None:
+        self.assertEqual(latlon_to_cell(CENTER_LAT, CENTER_LON), (32, 32))
+        th = {"medium": 0.2, "high": 0.5, "extreme": 0.8}
+        self.assertEqual(prob_to_risk_category(0.09, th), "Low")
+        self.assertEqual(prob_to_risk_category(0.38, th), "Medium")
+        self.assertEqual(prob_to_risk_category(0.71, th), "High")
+        self.assertEqual(prob_to_risk_category(0.89, th), "Extreme")
+
+    def test_engine2_wind_and_slope_spread_direction(self) -> None:
+        base = {"wind_speed_kmh": 15.0, "vegetation_density": 0.7, "soil_moisture": 0.15, "rh_pct": 30.0, "temp_c": 24.0, "is_diagonal": 0.0}
+        downwind_uphill = {**base, "wind_alignment": 1.0, "slope_tan": 0.2}
+        upwind_downhill = {**base, "wind_alignment": -1.0, "slope_tan": -0.2}
+        self.assertGreater(physics_spread_prob(downwind_uphill), physics_spread_prob(upwind_downhill))
 
 
 if __name__ == "__main__":

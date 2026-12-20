@@ -11,9 +11,11 @@ AgniShield/
     ├── Dataset/
     │   ├── raw/                     # Raw FIRMS & Open-Meteo CSVs
     │   └── processed/
-    │       ├── cleaned/             # firms_cleaned.csv, weather_cleaned.csv
-    │       ├── integrated/          # fire_events_integrated.csv, hourly/daily fire_risk.csv
-    │       └── model_ready/         # X/y train/test splits, scaled, strat, next-day CSV
+    │       ├── unified_wildfire_dataset.csv   # Single combined AI-ready dataset (732 days)
+    │       ├── unified_dataset_schema.json    # Schema, class counts & top correlations
+    │       ├── cleaned/                       # firms_cleaned.csv, weather_cleaned.csv
+    │       ├── integrated/                    # fire_events_integrated.csv, hourly/daily fire_risk.csv
+    │       └── model_ready/                   # X/y train/test splits, scaled, strat, next-day CSV
     ├── backend/
     │   ├── main.py                  # Single entry point for the pipeline
     │   ├── requirements.txt

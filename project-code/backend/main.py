@@ -1,10 +1,4 @@
-"""Single entry point for the AgniShield preprocessing pipeline.
-
-Usage:
-    python main.py
-    python main.py --skip-eda
-    python main.py --data-dir "path/to/Dataset"
-"""
+"""Main runner for the AgniShield preprocessing pipeline."""
 
 from __future__ import annotations
 
@@ -12,73 +6,84 @@ import argparse
 import json
 from pathlib import Path
 
-from src.cleaning import clean_firms, clean_weather
-from src.config import DATA_DIR, RAW_DIR, REPORTS_DIR, ensure_dirs
-from src.eda import generate_eda
-from src.features import build_integrated_datasets, engineer_hourly_weather
-from src.model_prep import prepare_model_datasets
+from src.config import RAW_DIR, WILDFIRE_FEATURES_PATH, ensure_dirs
+from src.engine1_grid import build_grid_training_samples
+from src.engine1_xgboost import train_and_predict_engine1
+from src.engine2_spread_ml import simulate_spread_mc, train_spread_model
+from src.step1_clean_firms import clean_firms
+from src.step2_clean_weather import clean_weather
+from src.step3_integrate import build_integrated_datasets, engineer_hourly_weather
+from src.step4_unify import build_unified_dataset
+from src.step5_features import build_wildfire_features
+from src.step6_eda_map import generate_eda_map_and_summary
+from src.step6_eda_plots import generate_eda_plots
+from src.step7_split import prepare_model_datasets
 
 
 def run_pipeline(data_dir: Path = RAW_DIR, skip_eda: bool = False) -> dict:
-    """Execute all 6 preprocessing stages end-to-end."""
     ensure_dirs()
 
-    print(f"Raw data source: {data_dir}")
-    print("[1-2/6] Inspecting and cleaning datasets...")
+    print("[1/7] Cleaning FIRMS fire detections...")
     firms, firms_report = clean_firms(raw_dir=data_dir)
+
+    print("[2/7] Cleaning Open-Meteo weather data...")
     weather, station_meta, weather_report = clean_weather(raw_dir=data_dir)
-    clean_reports = {"firms": firms_report, "weather": weather_report}
 
-    print("[3-4/6] Integrating UTC->IST & engineering features...")
+    print("[3/7] Integrating fire + weather on IST time...")
     weather_hr = engineer_hourly_weather(weather)
-    ev_integ, _hourly, daily = build_integrated_datasets(firms, weather_hr, station_meta)
+    ev_integ, hourly, daily = build_integrated_datasets(firms, weather_hr, station_meta)
 
-    eda_summary = None
+    print("[4/7] Building unified_wildfire_dataset.csv...")
+    unified = build_unified_dataset(ev_integ, hourly, daily)
+
+    print("[5/7] Engineering wildfire_features.csv & correlations...")
+    features_df = build_wildfire_features(unified, ev_integ, station_meta)
+
     if not skip_eda:
-        print("[5/6] Generating EDA charts, interactive map, and summary...")
-        eda_summary = generate_eda(ev_integ, daily, station_meta, clean_reports)
+        print("[6/7] Generating EDA charts, map & summary...")
+        monthly = generate_eda_plots(ev_integ, daily, station_meta)
+        generate_eda_map_and_summary(ev_integ, daily, monthly, station_meta, {"firms": firms_report, "weather": weather_report})
     else:
-        print("[5/6] Skipped EDA (--skip-eda).")
+        print("[6/7] Skipped EDA (--skip-eda).")
 
-    print("[6/6] Preparing train/test model datasets...")
-    model_meta = prepare_model_datasets(daily)
+    print("[7/8] Creating 80/20 train/test splits...")
+    split_meta = prepare_model_datasets(WILDFIRE_FEATURES_PATH)
+
+    print("[8/9] Engine 1: Training XGBoost 64x64 next-24h risk predictor...")
+    grid, _samples = build_grid_training_samples()
+    _pred_grid, engine1_metrics = train_and_predict_engine1(grid)
+
+    print("[9/9] Engine 2: Training CA+XGBoost spread model & running 24h simulation...")
+    spread_model, engine2_metrics = train_spread_model(grid)
+    spread_df = simulate_spread_mc(grid, spread_model, n_runs=25, total_ticks=144)
 
     summary = {
         "fire_detections": int(len(ev_integ)),
-        "unique_fire_episodes": int(ev_integ["fire_episode_id"].nunique()),
         "total_days": int(len(daily)),
-        "fire_days": int(daily["fire_occurred"].sum()),
-        "chronological_split": model_meta["chronological_split"],
-        "stratified_split": model_meta["stratified_split"],
-        "filename_mismatches": firms_report["filename_mismatches"],
-        "saturated_detections": firms_report["saturated_detections"],
-        "data_dir": str(DATA_DIR),
-        "reports_dir": str(REPORTS_DIR),
+        "wildfire_features_shape": list(features_df.shape),
+        "risk_label_counts": features_df["wildfire_risk_label"].value_counts().to_dict(),
+        "chronological_80_20": split_meta["chronological_80_20_split"],
+        "stratified_80_20": split_meta["stratified_80_20_split"],
+        "engine1_xgboost": {
+            "val_roc_auc": engine1_metrics["val_roc_auc"],
+            "val_pr_auc": engine1_metrics["val_pr_auc"],
+            "val_f1": engine1_metrics["val_f1"],
+            "grid_risk_counts": engine1_metrics["risk_category_counts"],
+        },
+        "engine2_spread": {
+            "test_roc_auc": engine2_metrics["test_roc_auc"],
+            "test_f1": engine2_metrics["test_f1"],
+            "cells_prob_24h_gt_50pct": int((spread_df["prob_24h"] >= 0.5).sum()),
+        },
     }
-    if eda_summary is not None:
-        summary["detections_by_sensor"] = eda_summary["detections_by_sensor"]
-
-    print("\n=== PIPELINE COMPLETE ===")
+    print("\n=== DONE ===")
     print(json.dumps(summary, indent=2))
     return summary
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="AgniShield wildfire preprocessing pipeline.")
-    parser.add_argument(
-        "--data-dir",
-        type=Path,
-        default=RAW_DIR,
-        help="Directory containing NASA FIRMS and Open-Meteo weather CSV files.",
-    )
-    parser.add_argument(
-        "--skip-eda",
-        action="store_true",
-        help="Skip generating figures, map, and EDA summary JSON.",
-    )
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="AgniShield preprocessing pipeline")
+    parser.add_argument("--data-dir", type=Path, default=RAW_DIR)
+    parser.add_argument("--skip-eda", action="store_true")
     args = parser.parse_args()
     run_pipeline(data_dir=args.data_dir, skip_eda=args.skip_eda)
-
-
-if __name__ == "__main__":
-    main()
