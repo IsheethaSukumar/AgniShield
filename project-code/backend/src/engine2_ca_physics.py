@@ -87,6 +87,7 @@ def generate_transition_dataset(layers: dict[str, np.ndarray], weather_df: pd.Da
             float(w["wind_dir_deg"]), float(w["soil_moisture"]),
         )
         p = physics_spread_prob(feat)
+        feat["spread_prob"] = round(p, 5)
         feat["caught_fire"] = int(rng.random() < p)
         rows.append(feat)
     return pd.DataFrame(rows)

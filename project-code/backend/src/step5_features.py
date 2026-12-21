@@ -1,4 +1,4 @@
-"""Step 5: Feature engineering -> wildfire_features.csv + correlation check."""
+"""Step 5: Leak-free feature engineering & separated targets -> wildfire_features.csv."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from .config import FEATURE_CORRELATIONS_PATH, FIGURES_DIR, WILDFIRE_FEATURES_PATH
+from .config import FEATURE_CORRELATIONS_PATH, FIGURES_DIR, TRAIN_SPLIT_RATIO, WILDFIRE_FEATURES_PATH
 from .utils import haversine_km
 
 
@@ -25,9 +25,13 @@ def _month_to_season(month: int) -> tuple[str, int]:
     return "ne_monsoon", 3
 
 
-def _minmax_01(series: pd.Series) -> pd.Series:
-    lo, hi = float(series.min()), float(series.max())
-    return pd.Series(0.0, index=series.index) if hi <= lo else ((series - lo) / (hi - lo)).clip(0.0, 1.0)
+def _train_fitted_minmax(series: pd.Series, train_end: int) -> pd.Series:
+    """Scale 0..1 using ONLY training window min/max to prevent future-data leakage."""
+    lo = float(series.iloc[:train_end].min())
+    hi = float(series.iloc[:train_end].max())
+    if hi <= lo:
+        return pd.Series(0.0, index=series.index)
+    return ((series - lo) / (hi - lo)).clip(0.0, 1.0)
 
 
 def build_wildfire_features(
@@ -43,21 +47,67 @@ def build_wildfire_features(
     figures_dir.mkdir(parents=True, exist_ok=True)
 
     df = unified.sort_values("date_ist").reset_index(drop=True).copy()
+    train_end = int(len(df) * TRAIN_SPLIT_RATIO)
     st_lat, st_lon = float(station_meta["latitude"]), float(station_meta["longitude"])
 
-    # 1. Geographic coordinates (fire day = hotspot mean; non-fire day = station)
+    # 1. Geographic coordinates (strictly past/current day; no future coordinates)
     ev_coords = ev_integ.groupby("date_ist").agg(latitude=("latitude", "mean"), longitude=("longitude", "mean")).reset_index()
     df = df.merge(ev_coords, on="date_ist", how="left")
     df["latitude"] = df["latitude"].fillna(st_lat).round(5)
     df["longitude"] = df["longitude"].fillna(st_lon).round(5)
 
-    # 2. Risk & dryness indicators (0..1)
-    df["temp_risk_indicator"] = _minmax_01(df["temp_max_c"]).round(4)
-    df["humidity_dryness_indicator"] = (1.0 - df["rh_min_pct"] / 100.0).clip(0.0, 1.0).round(4)
-    df["wind_risk_indicator"] = (0.5 * _minmax_01(df["wind_speed_max_kmh"]) + 0.5 * _minmax_01(df["wind_gust_max_kmh"])).round(4)
-    df["rainfall_dryness_indicator"] = (0.6 * _minmax_01(df["days_since_rain_1mm"]) + 0.4 * (1.0 - _minmax_01(df["rain_prev_7d_mm"]))).clip(0.0, 1.0).round(4)
+    # 2. Temporal lags (1, 3, 7 days) & rolling windows (3, 7, 30 days) — strictly causal
+    for col, prefix in [
+        ("temp_max_c", "temp_max"),
+        ("rh_min_pct", "rh_min"),
+        ("vpd_max_kpa", "vpd_max"),
+        ("soil_moisture_mean", "soil_moisture"),
+    ]:
+        df[f"{prefix}_lag1"] = df[col].shift(1).fillna(df[col])
+        if prefix in ("temp_max", "rh_min"):
+            df[f"{prefix}_lag3"] = df[col].shift(3).fillna(df[f"{prefix}_lag1"])
+            df[f"{prefix}_lag7"] = df[col].shift(7).fillna(df[f"{prefix}_lag3"])
+        elif prefix == "soil_moisture":
+            df["soil_moisture_lag7"] = df[col].shift(7).fillna(df[f"{prefix}_lag1"])
 
-    # 3. Time-based features
+    df["temp_max_3d_mean"] = df["temp_max_c"].rolling(3, min_periods=1).mean()
+    df["temp_max_7d_mean"] = df["temp_max_c"].rolling(7, min_periods=1).mean()
+    df["temp_max_30d_mean"] = df["temp_max_c"].rolling(30, min_periods=1).mean()
+    df["rh_min_3d_mean"] = df["rh_min_pct"].rolling(3, min_periods=1).mean()
+    df["rh_min_7d_mean"] = df["rh_min_pct"].rolling(7, min_periods=1).mean()
+    df["vpd_max_3d_mean"] = df["vpd_max_kpa"].rolling(3, min_periods=1).mean()
+    df["vpd_max_7d_mean"] = df["vpd_max_kpa"].rolling(7, min_periods=1).mean()
+    df["wind_speed_3d_mean"] = df["wind_speed_max_kmh"].rolling(3, min_periods=1).mean()
+    df["rain_prev_3d_mm"] = df["precip_sum_mm"].rolling(3, min_periods=1).sum()
+    df["soil_moisture_7d_mean"] = df["soil_moisture_mean"].rolling(7, min_periods=1).mean()
+    df["soil_moisture_30d_mean"] = df["soil_moisture_mean"].rolling(30, min_periods=1).mean()
+    df["consecutive_dry_days"] = df["days_since_rain_1mm"]
+
+    # 3. Leak-free risk & dryness indicators (scaled using train-only min/max)
+    df["temp_risk_indicator"] = _train_fitted_minmax(df["temp_max_c"], train_end).round(4)
+    df["humidity_dryness_indicator"] = (1.0 - df["rh_min_pct"] / 100.0).clip(0.0, 1.0).round(4)
+    df["wind_risk_indicator"] = (
+        0.5 * _train_fitted_minmax(df["wind_speed_max_kmh"], train_end)
+        + 0.5 * _train_fitted_minmax(df["wind_gust_max_kmh"], train_end)
+    ).round(4)
+    df["rainfall_dryness_indicator"] = (
+        0.6 * _train_fitted_minmax(df["days_since_rain_1mm"], train_end)
+        + 0.4 * (1.0 - _train_fitted_minmax(df["rain_prev_7d_mm"], train_end))
+    ).clip(0.0, 1.0).round(4)
+    sm_dry = 1.0 - _train_fitted_minmax(df["soil_moisture_mean"], train_end)
+    vpd_dry = _train_fitted_minmax(df["vpd_max_kpa"], train_end)
+    df["vegetation_dryness_indicator"] = (0.65 * sm_dry + 0.35 * vpd_dry).clip(0.0, 1.0).round(4)
+
+    # Objective B: Environmental Fire Danger Score (purely weather/fuel, independent of fire labels)
+    df["fire_danger_score"] = (
+        0.25 * df["temp_risk_indicator"] + 0.25 * df["humidity_dryness_indicator"]
+        + 0.15 * df["wind_risk_indicator"] + 0.15 * df["rainfall_dryness_indicator"]
+        + 0.20 * df["vegetation_dryness_indicator"]
+    ).round(4)
+    df["fire_danger_class"] = np.where(df["fire_danger_score"] >= 0.65, 2, np.where(df["fire_danger_score"] >= 0.42, 1, 0))
+    df["fire_danger_label"] = df["fire_danger_class"].map({0: "Low", 1: "Medium", 2: "High"})
+
+    # 4. Time-based features
     dt = pd.to_datetime(df["date_ist"])
     df["month"] = dt.dt.month
     df["day"] = dt.dt.day
@@ -65,18 +115,7 @@ def build_wildfire_features(
     df["season"] = [s[0] for s in seasons]
     df["season_code"] = [s[1] for s in seasons]
 
-    # 4. Vegetation dryness indicator (soil moisture + VPD proxy; NDVI absent in raw data)
-    sm_dry = 1.0 - _minmax_01(df["soil_moisture_mean"])
-    vpd_dry = _minmax_01(df["vpd_max_kpa"])
-    df["vegetation_dryness_indicator"] = (0.65 * sm_dry + 0.35 * vpd_dry).clip(0.0, 1.0).round(4)
-
-    df["composite_fire_risk_score"] = (
-        0.25 * df["temp_risk_indicator"] + 0.25 * df["humidity_dryness_indicator"]
-        + 0.15 * df["wind_risk_indicator"] + 0.15 * df["rainfall_dryness_indicator"]
-        + 0.20 * df["vegetation_dryness_indicator"]
-    ).round(4)
-
-    # 5. Historical fire features (strictly past fires -> zero leakage)
+    # 5. Strictly past historical fire features (< current date)
     ev_sorted = ev_integ.sort_values("date_ist")
     ev_dates = pd.to_datetime(ev_sorted["date_ist"]).to_numpy()
     ev_lats, ev_lons = ev_sorted["latitude"].to_numpy(), ev_sorted["longitude"].to_numpy()
@@ -98,48 +137,55 @@ def build_wildfire_features(
     df["nearby_hist_fires_30d"] = nearby_30d
     df["nearby_hist_fires_all"] = nearby_all
 
-    # 6. Wildfire risk labels
-    high = (df["fire_occurred"] == 1) | (df["composite_fire_risk_score"] >= 0.65)
-    med = (~high) & (df["composite_fire_risk_score"] >= 0.42)
-    df["wildfire_risk_class"] = np.where(high, 2, np.where(med, 1, 0))
-    df["wildfire_risk_label"] = df["wildfire_risk_class"].map({0: "Low Risk", 1: "Medium Risk", 2: "High Risk"})
+    # 6. Objective A: Pure Observed Next-24h Fire Occurrence Target (no synthetic threshold mixing!)
+    df["target_fire_occurrence_24h"] = df["fire_occurred"].shift(-1).fillna(0).astype(int)
 
-    # 7 & 8. Keep clean columns and fill any missing numbers
     keep_cols = [
         "date_ist", "latitude", "longitude",
         "temp_mean_c", "temp_max_c", "rh_mean_pct", "rh_min_pct",
-        "wind_speed_max_kmh", "wind_gust_max_kmh", "precip_sum_mm", "soil_moisture_mean", "vpd_max_kpa",
+        "wind_speed_max_kmh", "wind_gust_max_kmh", "wind_dir_sin_mean", "wind_dir_cos_mean",
+        "precip_sum_mm", "soil_moisture_mean", "vpd_max_kpa",
+        "temp_max_lag1", "temp_max_lag3", "temp_max_lag7",
+        "rh_min_lag1", "rh_min_lag3", "rh_min_lag7",
+        "vpd_max_lag1", "soil_moisture_lag1", "soil_moisture_lag7",
+        "temp_max_3d_mean", "temp_max_7d_mean", "temp_max_30d_mean",
+        "rh_min_3d_mean", "rh_min_7d_mean", "vpd_max_3d_mean", "vpd_max_7d_mean",
+        "wind_speed_3d_mean", "rain_prev_3d_mm", "rain_prev_7d_mm", "rain_prev_30d_mm",
+        "soil_moisture_7d_mean", "soil_moisture_30d_mean",
+        "consecutive_dry_days", "days_since_prev_fire",
         "temp_risk_indicator", "humidity_dryness_indicator", "wind_risk_indicator",
-        "rainfall_dryness_indicator", "vegetation_dryness_indicator", "composite_fire_risk_score",
+        "rainfall_dryness_indicator", "vegetation_dryness_indicator", "fire_danger_score",
         "month", "day", "day_of_year", "season", "season_code", "doy_sin", "doy_cos", "is_dry_season",
-        "dist_prev_fire_km", "nearby_hist_fires_30d", "nearby_hist_fires_all", "days_since_prev_fire",
-        "fire_occurred", "fire_count", "total_frp", "max_frp", "wildfire_risk_class", "wildfire_risk_label",
+        "dist_prev_fire_km", "nearby_hist_fires_30d", "nearby_hist_fires_all",
+        "observation_certainty", "fire_occurred", "fire_count", "total_frp", "max_frp",
+        "fire_danger_class", "fire_danger_label", "target_fire_occurrence_24h",
     ]
     out_df = df[keep_cols].copy()
     num_cols = out_df.select_dtypes(include=[np.number]).columns
     out_df[num_cols] = out_df[num_cols].fillna(0.0)
     out_df.to_csv(out_path, index=False)
 
-    # 9. Check feature correlations
     corr_cols = [
-        "temp_risk_indicator", "humidity_dryness_indicator", "wind_risk_indicator",
-        "rainfall_dryness_indicator", "vegetation_dryness_indicator", "composite_fire_risk_score",
-        "dist_prev_fire_km", "nearby_hist_fires_30d", "days_since_prev_fire",
-        "fire_occurred", "wildfire_risk_class",
+        "temp_max_c", "rh_min_pct", "vpd_max_kpa", "soil_moisture_mean",
+        "temp_max_7d_mean", "rain_prev_7d_mm", "consecutive_dry_days",
+        "fire_danger_score", "nearby_hist_fires_30d", "target_fire_occurrence_24h",
     ]
     corr_matrix = out_df[corr_cols].corr()
     corr_path.write_text(json.dumps({
         "rows": int(len(out_df)),
         "columns": int(len(out_df.columns)),
         "missing_values": int(out_df.isna().sum().sum()),
-        "risk_label_counts": {str(k): int(v) for k, v in out_df["wildfire_risk_label"].value_counts().items()},
-        "corr_with_fire_occurred": {str(k): round(float(v), 4) for k, v in corr_matrix["fire_occurred"].drop("fire_occurred").sort_values(key=lambda s: s.abs(), ascending=False).items()},
-        "corr_with_wildfire_risk_class": {str(k): round(float(v), 4) for k, v in corr_matrix["wildfire_risk_class"].drop("wildfire_risk_class").sort_values(key=lambda s: s.abs(), ascending=False).items()},
+        "observed_next_24h_fire_days": int(out_df["target_fire_occurrence_24h"].sum()),
+        "fire_danger_counts": {str(k): int(v) for k, v in out_df["fire_danger_label"].value_counts().items()},
+        "corr_with_target_fire_occurrence_24h": {
+            str(k): round(float(v), 4)
+            for k, v in corr_matrix["target_fire_occurrence_24h"].drop("target_fire_occurrence_24h").sort_values(key=lambda s: s.abs(), ascending=False).items()
+        },
     }, indent=2), encoding="utf-8")
 
     fig, ax = plt.subplots(figsize=(10, 8))
     sns.heatmap(corr_matrix, annot=True, fmt=".2f", cmap="RdBu_r", center=0, vmin=-1, vmax=1, square=True, ax=ax, annot_kws={"size": 8})
-    ax.set_title("Engineered Wildfire Features Correlation Matrix", fontsize=12, fontweight="bold")
+    ax.set_title("Leak-Free Wildfire Features Correlation Matrix", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(figures_dir / "07_wildfire_features_correlation.png", dpi=150)
     plt.close(fig)

@@ -1,34 +1,22 @@
 {
   "rows": 732,
-  "columns": 36,
+  "columns": 63,
   "missing_values": 0,
-  "risk_label_counts": {
-    "Low Risk": 516,
-    "Medium Risk": 168,
-    "High Risk": 48
+  "observed_next_24h_fire_days": 10,
+  "fire_danger_counts": {
+    "Low": 516,
+    "Medium": 175,
+    "High": 41
   },
-  "corr_with_fire_occurred": {
-    "wildfire_risk_class": 0.3208,
-    "composite_fire_risk_score": 0.2019,
-    "vegetation_dryness_indicator": 0.1923,
-    "temp_risk_indicator": 0.1877,
-    "humidity_dryness_indicator": 0.1871,
-    "nearby_hist_fires_30d": 0.1487,
-    "rainfall_dryness_indicator": 0.1175,
-    "wind_risk_indicator": 0.0297,
-    "days_since_prev_fire": -0.0269,
-    "dist_prev_fire_km": 0.0018
-  },
-  "corr_with_wildfire_risk_class": {
-    "vegetation_dryness_indicator": 0.8732,
-    "composite_fire_risk_score": 0.8682,
-    "humidity_dryness_indicator": 0.7803,
-    "temp_risk_indicator": 0.7113,
-    "rainfall_dryness_indicator": 0.6769,
-    "nearby_hist_fires_30d": 0.5897,
-    "fire_occurred": 0.3208,
-    "dist_prev_fire_km": 0.1384,
-    "wind_risk_indicator": 0.102,
-    "days_since_prev_fire": -0.0048
+  "corr_with_target_fire_occurrence_24h": {
+    "vpd_max_kpa": 0.2043,
+    "fire_danger_score": 0.1924,
+    "temp_max_7d_mean": 0.1839,
+    "temp_max_c": 0.1819,
+    "rh_min_pct": -0.1754,
+    "nearby_hist_fires_30d": 0.1665,
+    "soil_moisture_mean": -0.1635,
+    "consecutive_dry_days": 0.1177,
+    "rain_prev_7d_mm": -0.0871
   }
 }

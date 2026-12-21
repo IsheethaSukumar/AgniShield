@@ -137,6 +137,12 @@ def build_integrated_datasets(
     for c in ("total_frp", "max_frp", "mean_frp"):
         daily[c] = daily[c].fillna(0.0)
     daily["fire_occurred"] = (daily["fire_count"] > 0).astype(int)
+    # Days without detections during heavy cloud/monsoon rain have lower observation certainty
+    cloudy_or_wet = (daily["precip_sum_mm"] >= 2.0) | (daily["rh_mean_pct"] >= 85.0)
+    daily["observation_certainty"] = np.where(
+        daily["fire_occurred"] == 1, 1.0,
+        np.where(cloudy_or_wet, 0.5, 0.9),
+    )
     daily["fire_count_prev_7d"] = daily["fire_count"].shift(1).rolling(7, min_periods=1).sum().fillna(0).astype(int)
     daily["fire_count_prev_30d"] = daily["fire_count"].shift(1).rolling(30, min_periods=1).sum().fillna(0).astype(int)
 

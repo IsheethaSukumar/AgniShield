@@ -1,34 +1,118 @@
 {
-  "model": "XGBoostClassifier (Calibrated)",
-  "train_rows": 8870,
-  "train_positives": 86,
-  "val_rows": 8790,
-  "val_positives": 30,
-  "val_roc_auc": 0.8746,
-  "val_pr_auc": 0.0151,
-  "val_f1": 0.0358,
-  "val_precision": 0.0185,
-  "val_recall": 0.5333,
+  "primary_model": "XGBoost (Calibrated)",
+  "best_model_by_pr_auc": "RandomForest",
+  "evaluation_population": "64x64 cell-day samples (~24 neg + 3x3 pos cells/day; 2025+ = 365 days -> 8,790 samples)",
+  "splits": {
+    "train_sub_2024_q1": 2225,
+    "train_sub_positives": 41,
+    "temporal_cal_2024_q2_q4": 6645,
+    "cal_positives": 45,
+    "test_rows_2025": 8790,
+    "test_positives": 30
+  },
+  "model_comparison_holdout_2025": {
+    "DummyClassifier": {
+      "roc_auc": 0.4959,
+      "pr_auc": 0.0034,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "brier_score": 0.0116,
+      "confusion_matrix": [
+        [
+          8688,
+          72
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "tuned_threshold_on_temporal_cal": 1.0
+    },
+    "LogisticRegression": {
+      "roc_auc": 0.4767,
+      "pr_auc": 0.0032,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "brier_score": 0.0034,
+      "confusion_matrix": [
+        [
+          8760,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "tuned_threshold_on_temporal_cal": 0.5
+    },
+    "RandomForest": {
+      "roc_auc": 0.648,
+      "pr_auc": 0.0074,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "brier_score": 0.0035,
+      "confusion_matrix": [
+        [
+          8496,
+          264
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "tuned_threshold_on_temporal_cal": 0.0346
+    },
+    "XGBoost": {
+      "roc_auc": 0.4161,
+      "pr_auc": 0.0058,
+      "f1": 0.0198,
+      "precision": 0.0105,
+      "recall": 0.1667,
+      "brier_score": 0.0034,
+      "confusion_matrix": [
+        [
+          8291,
+          469
+        ],
+        [
+          25,
+          5
+        ]
+      ],
+      "tuned_threshold_on_temporal_cal": 0.0121
+    }
+  },
+  "val_roc_auc": 0.4161,
+  "val_pr_auc": 0.0058,
+  "val_f1": 0.0198,
   "calibrated_thresholds": {
-    "medium": 0.0212,
-    "high": 0.0356,
-    "extreme": 0.3398
+    "medium": 0.0075,
+    "high": 0.01,
+    "extreme": 0.0139
   },
   "top_feature_importances": {
-    "soil_moisture_mean": 0.3216,
-    "temp_max_c": 0.1525,
-    "elevation_m": 0.11,
-    "wind_speed_max_kmh": 0.0944,
-    "vpd_max_kpa": 0.0655,
-    "hist_fire_freq_30d": 0.0555,
-    "aspect_deg": 0.0384,
-    "precip_sum_mm": 0.0355
+    "soil_moisture_mean": 0.2287,
+    "temp_max_7d_mean": 0.1958,
+    "elevation_m": 0.1025,
+    "wind_speed_max_kmh": 0.0728,
+    "temp_max_c": 0.0727,
+    "vpd_max_kpa": 0.0493,
+    "rh_min_pct": 0.0343,
+    "aspect_deg": 0.0304,
+    "rh_min_7d_mean": 0.0295,
+    "hist_fire_freq_30d": 0.0284
   },
   "prediction_date_ist": "2024-04-22",
   "risk_category_counts": {
-    "Low": 1919,
-    "High": 1188,
-    "Extreme": 574,
-    "Medium": 415
+    "Low": 2647,
+    "Medium": 772,
+    "High": 399,
+    "Extreme": 278
   }
 }

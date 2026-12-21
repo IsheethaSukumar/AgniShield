@@ -84,6 +84,63 @@ class TestUtils(unittest.TestCase):
         upwind_downhill = {**base, "wind_alignment": -1.0, "slope_tan": -0.2}
         self.assertGreater(physics_spread_prob(downwind_uphill), physics_spread_prob(upwind_downhill))
 
+    def test_psi_drift_zero_on_identical(self) -> None:
+        import numpy as np
+        from src.adaptive_ai import _compute_psi
+        arr = np.linspace(10.0, 30.0, 200)
+        self.assertLess(_compute_psi(arr, arr), 1e-4)
+
+    def test_api_endpoints_and_no_leakage(self) -> None:
+        from fastapi.testclient import TestClient
+        from api import app
+        from src.config import MODEL_READY_DIR, WILDFIRE_MODEL_FEATURES
+
+        # Verify no target columns leaked into X_train / X_test
+        x_tr = pd.read_csv(MODEL_READY_DIR / "X_train.csv")
+        self.assertEqual(list(x_tr.columns), WILDFIRE_MODEL_FEATURES)
+        for forbidden in ("fire_occurred", "fire_count", "total_frp", "target_fire_occurrence_24h"):
+            self.assertNotIn(forbidden, x_tr.columns)
+
+        client = TestClient(app)
+        self.assertEqual(client.get("/").status_code, 200)
+        ov = client.get("/api/overview")
+        self.assertEqual(ov.status_code, 200)
+        self.assertIn("alert_level", ov.json())
+
+        rg = client.get("/api/risk-grid")
+        self.assertEqual(rg.status_code, 200)
+        self.assertEqual(len(rg.json()["cells"]), 4096)
+
+        sp = client.get("/api/spread-simulation?spark_row=2&spark_col=17&wind_shift_deg=0")
+        self.assertEqual(sp.status_code, 200)
+        self.assertEqual(len(sp.json()["cells"]), 4096)
+
+    def test_temporal_splits_and_target_separation(self) -> None:
+        from src.config import MODEL_READY_DIR, WILDFIRE_FEATURES_PATH
+        tr_meta = pd.read_csv(MODEL_READY_DIR / "train_meta.csv")
+        te_meta = pd.read_csv(MODEL_READY_DIR / "test_meta.csv")
+        self.assertLess(str(tr_meta["date_ist"].max()), str(te_meta["date_ist"].min()))
+
+        wf = pd.read_csv(WILDFIRE_FEATURES_PATH)
+        # Fire danger class must exist on days with zero observed fire detections
+        no_fire_high_danger = wf[(wf["fire_occurred"] == 0) & (wf["fire_danger_class"] == 2)]
+        self.assertGreater(len(no_fire_high_danger), 0)
+
+    def test_threshold_tuning_rejects_zero_dummy_threshold(self) -> None:
+        import numpy as np
+        from src.engine1_xgboost import _tune_threshold_on_cal
+        y = np.array([0, 0, 0, 1, 0, 1])
+        dummy_probs = np.array([0.0, 0.0, 1.0, 0.0, 0.0, 1.0])
+        thr = _tune_threshold_on_cal(y, dummy_probs)
+        self.assertGreater(thr, 0.01)
+
+    def test_causal_lags_no_future_leakage(self) -> None:
+        from src.config import WILDFIRE_FEATURES_PATH
+        wf = pd.read_csv(WILDFIRE_FEATURES_PATH)
+        # Row 0 lag1 must equal row 0 (not row 1 via bfill)
+        self.assertEqual(float(wf.iloc[0]["temp_max_lag1"]), float(wf.iloc[0]["temp_max_c"]))
+        self.assertEqual(float(wf.iloc[1]["temp_max_lag1"]), float(wf.iloc[0]["temp_max_c"]))
+
 
 if __name__ == "__main__":
     unittest.main()

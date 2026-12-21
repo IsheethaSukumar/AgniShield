@@ -68,17 +68,25 @@ TRAIN_SPLIT_RATIO = 0.80
 WILDFIRE_MODEL_FEATURES: list[str] = [
     "latitude", "longitude",
     "temp_mean_c", "temp_max_c", "rh_mean_pct", "rh_min_pct",
-    "wind_speed_max_kmh", "wind_gust_max_kmh", "precip_sum_mm",
-    "soil_moisture_mean", "vpd_max_kpa",
+    "wind_speed_max_kmh", "wind_gust_max_kmh", "wind_dir_sin_mean", "wind_dir_cos_mean",
+    "precip_sum_mm", "soil_moisture_mean", "vpd_max_kpa",
+    "temp_max_lag1", "temp_max_lag3", "temp_max_lag7",
+    "rh_min_lag1", "rh_min_lag3", "rh_min_lag7",
+    "vpd_max_lag1", "soil_moisture_lag1", "soil_moisture_lag7",
+    "temp_max_3d_mean", "temp_max_7d_mean", "temp_max_30d_mean",
+    "rh_min_3d_mean", "rh_min_7d_mean", "vpd_max_3d_mean", "vpd_max_7d_mean",
+    "wind_speed_3d_mean", "rain_prev_3d_mm", "rain_prev_7d_mm", "rain_prev_30d_mm",
+    "soil_moisture_7d_mean", "soil_moisture_30d_mean",
+    "consecutive_dry_days", "days_since_prev_fire",
     "temp_risk_indicator", "humidity_dryness_indicator",
     "wind_risk_indicator", "rainfall_dryness_indicator",
-    "vegetation_dryness_indicator", "composite_fire_risk_score",
+    "vegetation_dryness_indicator", "fire_danger_score",
     "month", "day", "day_of_year", "season_code",
     "doy_sin", "doy_cos", "is_dry_season",
     "dist_prev_fire_km", "nearby_hist_fires_30d", "nearby_hist_fires_all",
-    "days_since_prev_fire",
 ]
-TARGET_COLUMN = "wildfire_risk_class"
+TARGET_COLUMN = "target_fire_occurrence_24h"
+DANGER_TARGET_COLUMN = "fire_danger_class"
 
 
 def ensure_dirs() -> None:

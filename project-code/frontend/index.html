@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AgniShield — Wildfire Early Warning & Spread Intelligence</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#f97316; --danger:#ef4444; --ok:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:14px 24px; background:#020617; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    header h1 { margin:0; font-size:1.25rem; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .badge.CRITICAL { background:#7f1d1d; color:#fecaca; }
+    .badge.ELEVATED { background:#7c2d12; color:#fed7aa; }
+    .badge.NORMAL { background:#14532d; color:#bbf7d0; }
+    main { max-width:1400px; margin:0 auto; padding:18px; display:grid; gap:16px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .kpi-label { font-size:0.78rem; color:var(--muted); text-transform:uppercase; }
+    .kpi-val { font-size:1.45rem; font-weight:700; margin-top:4px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:950px){ .grid-2 { grid-template-columns:1fr; } }
+    canvas { width:100%; max-width:460px; aspect-ratio:1; border:1px solid var(--border); border-radius:6px; image-rendering:pixelated; cursor:crosshair; display:block; margin:10px auto 0; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+    button, select, input { background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:0.85rem; }
+    button { background:var(--accent); border-color:var(--accent); font-weight:600; cursor:pointer; }
+    button.secondary { background:#334155; border-color:#475569; }
+    table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    .note { font-size:0.78rem; color:var(--muted); margin-top:6px; }
+    .bar-wrap { background:#0f172a; border-radius:4px; height:8px; width:100%; overflow:hidden; margin-top:3px; }
+    .bar { height:100%; background:var(--accent); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AgniShield — Ooty Wildfire Early-Warning &amp; Spread Intelligence</h1>
+    <div class="note" id="alertMsg">Loading forecast...</div>
+  </div>
+  <div>
+    <span class="badge NORMAL" id="alertBadge">LOADING</span>
+    <span class="badge" style="background:#1e3a8a;color:#bfdbfe;" id="modelVerBadge">Model: --</span>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpiRow"></section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h3>Engine 1 — 24h Wildfire Occurrence Risk Grid (64×64, 100m/cell)</h3>
+      <div class="note">Click any cell to inspect coordinates, probability, and risk tier. Cyan triangles = FIRMS detections.</div>
+      <canvas id="riskCanvas" width="64" height="64"></canvas>
+      <div class="note" id="cellInspector">Selected cell: hover or click on grid.</div>
+    </div>
+
+    <div class="card">
+      <h3>Engine 2 — CA + XGBoost 24h Spread Scenario Simulation</h3>
+      <div class="controls">
+        <label>Horizon:
+          <select id="horizonSel">
+            <option value="prob_1h">+1 Hour (6 ticks)</option>
+            <option value="prob_5h">+5 Hours (30 ticks)</option>
+            <option value="prob_24h" selected>+24 Hours (144 ticks)</option>
+          </select>
+        </label>
+        <label>Wind Shift (°): <input id="windShiftInput" type="number" value="0" step="15" style="width:70px;" /></label>
+        <button id="runSpreadBtn">Simulate Scenario</button>
+      </div>
+      <canvas id="spreadCanvas" width="64" height="64"></canvas>
+      <div class="note" id="spreadStats">Scenario simulation (physics-informed CA; FIRMS lacks perimeter validation).</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h3>Explainable AI (Native TreeSHAP Contributions)</h3>
+      <div class="note" id="shapCaveat"></div>
+      <div id="shapCategories" style="margin-top:10px;"></div>
+      <h4 style="margin:14px 0 4px;">Top High-Risk Grid Cell Drivers</h4>
+      <div id="shapTopCells"></div>
+    </div>
+
+    <div class="card">
+      <h3>Adaptive AI &amp; Model Performance Monitoring</h3>
+      <div class="controls">
+        <button class="secondary" id="adaptiveBtn">Run Drift &amp; Retrain Check</button>
+      </div>
+      <div id="adaptivePanel" style="margin-top:10px;"></div>
+      <h4 style="margin:14px 0 4px;">Engine 1 Holdout Model Comparison (2025+)</h4>
+      <table id="modelCmpTable"><thead><tr><th>Model</th><th>ROC-AUC</th><th>PR-AUC</th><th>F1</th><th>Recall</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+let riskCells = [], firmsPts = [], spreadCells = [];
+
+function riskColor(prob, cat) {
+  if (cat === "Extreme") return [185, 28, 28];
+  if (cat === "High") return [234, 88, 12];
+  if (cat === "Medium") return [234, 179, 8];
+  const g = Math.round(45 + (1 - Math.min(prob * 10, 1)) * 45);
+  return [22, g, 52];
+}
+
+function drawRiskGrid() {
+  const cvs = document.getElementById("riskCanvas");
+  const ctx = cvs.getContext("2d");
+  const img = ctx.createImageData(64, 64);
+  riskCells.forEach(c => {
+    const idx = (c.row * 64 + c.col) * 4;
+    const [r, g, b] = riskColor(c.predicted_probability, c.risk_category);
+    img.data[idx] = r; img.data[idx+1] = g; img.data[idx+2] = b; img.data[idx+3] = 255;
+  });
+  ctx.putImageData(img, 0, 0);
+}
+
+function drawSpreadGrid() {
+  const col = document.getElementById("horizonSel").value;
+  const cvs = document.getElementById("spreadCanvas");
+  const ctx = cvs.getContext("2d");
+  const img = ctx.createImageData(64, 64);
+  spreadCells.forEach(c => {
+    const p = c[col] || 0;
+    const idx = (c.row * 64 + c.col) * 4;
+    img.data[idx]   = Math.round(15 + p * 240);
+    img.data[idx+1] = Math.round(23 + (p > 0.5 ? (p - 0.5) * 320 : p * 60));
+    img.data[idx+2] = Math.round(42 * (1 - p));
+    img.data[idx+3] = 255;
+  });
+  ctx.putImageData(img, 0, 0);
+}
+
+async function loadAll() {
+  const ov = await (await fetch("/api/overview")).json();
+  document.getElementById("alertBadge").textContent = ov.alert_level;
+  document.getElementById("alertBadge").className = "badge " + ov.alert_level;
+  document.getElementById("alertMsg").textContent = ov.alert_message;
+  document.getElementById("modelVerBadge").textContent = "Model: " + ov.adaptive_ai.production_version;
+
+  const env = ov.environmental_conditions;
+  const kpis = [
+    ["Forecast Date", ov.prediction_date_ist],
+    ["Max Temp / Min RH", `${env.temp_max_c}°C / ${env.rh_min_pct}%`],
+    ["Max Wind / VPD", `${env.wind_speed_max_kmh} km/h / ${env.vpd_max_kpa} kPa`],
+    ["Soil Moisture / Dry Days", `${env.soil_moisture_mean} / ${env.consecutive_dry_days}d`],
+    ["Fire Danger Tier", env.fire_danger_label],
+    ["Engine 1 ROC-AUC", ov.engine1_metrics.val_roc_auc],
+  ];
+  document.getElementById("kpiRow").innerHTML = kpis.map(([k,v]) =>
+    `<div class="card"><div class="kpi-label">${k}</div><div class="kpi-val">${v}</div></div>`
+  ).join("");
+
+  const tbody = document.querySelector("#modelCmpTable tbody");
+  tbody.innerHTML = Object.entries(ov.engine1_metrics.model_comparison_holdout_2025).map(([m, r]) =>
+    `<tr><td>${m}</td><td>${r.roc_auc ?? "-"}</td><td>${r.pr_auc ?? "-"}</td><td>${r.f1}</td><td>${r.recall}</td></tr>`
+  ).join("");
+
+  renderAdaptive(ov.adaptive_ai);
+
+  const rg = await (await fetch("/api/risk-grid")).json();
+  riskCells = rg.cells; firmsPts = rg.firms_detections;
+  drawRiskGrid();
+  renderShap(rg.shap_explanations);
+
+  await loadSpread(2, 17, 0);
+}
+
+function renderShap(shap) {
+  document.getElementById("shapCaveat").textContent = `${shap.method} — ${shap.scientific_caveat}`;
+  document.getElementById("shapCategories").innerHTML = Object.entries(shap.category_contribution_pct).map(([k, pct]) =>
+    `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>${k}</span><span>${pct}%</span></div><div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div></div>`
+  ).join("");
+  const top = shap.top_risk_cells_explained[0];
+  if (top) {
+    document.getElementById("shapTopCells").innerHTML =
+      `<div class="note"><b>${top.grid_id}</b> (${top.risk_category}, p=${top.predicted_probability}, conf=${top.prediction_confidence}): ` +
+      top.top_shap_drivers.map(d => `${d.feature}=${d.value} (${d.shap_log_odds > 0 ? "+" : ""}${d.shap_log_odds})`).join(", ") + "</div>";
+  }
+}
+
+function renderAdaptive(ad) {
+  const driftRows = Object.entries(ad.feature_drift.details).map(([f, d]) =>
+    `<tr><td>${f}</td><td>${d.psi}</td><td>${d.status}</td></tr>`
+  ).join("");
+  document.getElementById("adaptivePanel").innerHTML =
+    `<div class="note">Production: <b>${ad.production_version}</b> | Drift Detected: <b>${ad.feature_drift.overall_drift_detected}</b> | Retrain: <b>${ad.retrain_decision}</b></div>` +
+    `<table><thead><tr><th>Feature</th><th>PSI</th><th>Status</th></tr></thead><tbody>${driftRows}</tbody></table>`;
+}
+
+async function loadSpread(r, c, shift) {
+  const sp = await (await fetch(`/api/spread-simulation?spark_row=${r}&spark_col=${c}&wind_shift_deg=${shift}`)).json();
+  spreadCells = sp.cells;
+  drawSpreadGrid();
+  document.getElementById("spreadStats").textContent =
+    `Spark (${r},${c}), Wind Shift ${shift}° -> >50% Burn Prob Cells: +1h=${sp.cells_prob_1h_gt_50pct}, +5h=${sp.cells_prob_5h_gt_50pct}, +24h=${sp.cells_prob_24h_gt_50pct}. (${sp.disclaimer})`;
+}
+
+document.getElementById("horizonSel").addEventListener("change", drawSpreadGrid);
+document.getElementById("runSpreadBtn").addEventListener("click", () => {
+  const shift = parseFloat(document.getElementById("windShiftInput").value || "0");
+  loadSpread(2, 17, shift);
+});
+document.getElementById("adaptiveBtn").addEventListener("click", async () => {
+  const res = await (await fetch("/api/adaptive/run", { method: "POST" })).json();
+  renderAdaptive(res);
+});
+document.getElementById("riskCanvas").addEventListener("click", (e) => {
+  const rect = e.target.getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * 64);
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * 64);
+  const cell = riskCells.find(x => x.row === r && x.col === c);
+  if (cell) {
+    document.getElementById("cellInspector").textContent =
+      `${cell.grid_id} (${cell.latitude}, ${cell.longitude}) | Elev ${cell.elevation_m}m, Slope ${cell.slope_deg}° | Prob=${cell.predicted_probability} (${cell.risk_category})`;
+  }
+});
+
+loadAll();
+</script>
+</body>
+</html>

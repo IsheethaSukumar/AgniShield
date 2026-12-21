@@ -1,7 +1,7 @@
 {
   "path": "D:\\Ooty Hacks\\AgniShield\\project-code\\Dataset\\processed\\unified_wildfire_dataset.csv",
   "rows": 732,
-  "columns": 59,
+  "columns": 60,
   "date_range_ist": [
     "2024-01-01",
     "2026-01-01"
@@ -66,6 +66,7 @@
     "unique_episodes",
     "max_confidence_score",
     "fire_occurred",
+    "observation_certainty",
     "fire_count_prev_7d",
     "fire_count_prev_30d",
     "wind_dir_sin_mean",

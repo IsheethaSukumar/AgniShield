@@ -1,10 +1,21 @@
 {
-  "model": "XGBoost_CA_Transition",
-  "note": "Trained on physics-bootstrapped neighbor transitions calibrated with real Ooty hourly weather (FIRMS lacks perimeter progression).",
-  "train_rows": 3600,
-  "test_rows": 900,
-  "positive_rate": 0.1224,
-  "test_roc_auc": 0.5849,
-  "test_f1": 0.0179,
-  "test_brier_score": 0.1081
+  "model": "XGBRegressor_CA_SpreadSurrogate",
+  "simulation_type": "physics_informed_scenario_simulation",
+  "validation_limitation": "NASA FIRMS provides point detections without burn-perimeter progression rasters. Engine 2 is a physics-informed scenario simulation calibrated on Ooty weather and terrain, not an empirically validated real-world fire-perimeter forecast.",
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "test_r2_vs_physics": 0.9805,
+  "test_rmse": 0.0101,
+  "test_mae": 0.0064,
+  "feature_importances": {
+    "soil_moisture": 0.2787,
+    "rh_pct": 0.2259,
+    "wind_alignment": 0.2169,
+    "is_diagonal": 0.0977,
+    "wind_speed_kmh": 0.0719,
+    "temp_c": 0.0517,
+    "slope_tan": 0.0281,
+    "vegetation_density": 0.0152,
+    "ndvi_proxy": 0.0138
+  }
 }
