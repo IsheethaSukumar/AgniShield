@@ -1,0 +1,25 @@
+{
+  "model_name": "AgniShield_Adapted_Model",
+  "selected_experiment": "EXP-02",
+  "selection_reason": "Highest Base-vs-Adapted win rate (58.2%, 45 wins vs 28 base wins, 31 ties) and directly trained on the AgniShield BLACKOUT specialist instruction dataset.",
+  "trained_model_name": "adaption_qwen3_5_2b_agnishield_blackout_inst_be7873c3",
+  "base_model": "Qwen/Qwen3.5-2B",
+  "platform": "Adaption Labs AutoScientist",
+  "exported_weights_archive": "ADAPTION_EVIDENCE/05_model_export/adaption_qwen3_5_2b_agnishield_blackout_inst_be7873c3.tgz",
+  "secondary_weights_archive_exp01": "ADAPTION_EVIDENCE/05_model_export/adaption_qwen3_5_2b_ooty_wildfire_danger_ass_1c3b73a6.tgz",
+  "hosted_interface_url": "https://adaptionlabs.ai/app/chat/37745840-530c-4438-9004-61b4d0885a80/interface/74ffc399-4b8f-4f1c-86a3-3328eb49bb1a",
+  "experiments": {
+    "EXP-01": {
+      "experiment_id": "1c3b73a6-b04a-40b0-aba1-7ebfa948451d",
+      "adapted_win_rate_pct": 51.5,
+      "final_val_loss": 0.892822265625,
+      "status": "completed"
+    },
+    "EXP-02": {
+      "experiment_id": "be7873c3-c863-4d36-9c79-8811bb44402b",
+      "adapted_win_rate_pct": 58.2,
+      "final_val_loss": 0.9697265625,
+      "status": "completed"
+    }
+  }
+}

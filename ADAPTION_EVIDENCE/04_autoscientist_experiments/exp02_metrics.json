@@ -1,0 +1,47 @@
+{
+  "experiment": "EXP-02",
+  "experiment_id": "be7873c3-c863-4d36-9c79-8811bb44402b",
+  "finetune_job_id": "0f8ce7c2-f663-40ff-b724-1f63c8ecbcaa",
+  "trained_model_name": "adaption_qwen3_5_2b_agnishield_blackout_inst_be7873c3",
+  "dataset_id": "78ea4dbb-6cfb-42ff-9b79-e4b4184e74ac",
+  "dataset_name": "agnishield_blackout_instruct (augmented)",
+  "dataset_rows": 1000,
+  "base_model": "Qwen/Qwen3.5-2B",
+  "method": "SFT + LoRA",
+  "config": {
+    "data_format": "chat",
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.1,
+    "n_epochs": 3,
+    "n_evals": 5,
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.05,
+    "max_grad_norm": 1,
+    "min_lr_ratio": 0.1
+  },
+  "status": "completed",
+  "started_at": "2026-12-22T19:28:11.814Z",
+  "completed_at": "2026-12-22T20:42:53.350Z",
+  "loss_curve": [
+    {"step": 1, "train_loss": 0.938842773438, "val_loss": null},
+    {"step": 15, "train_loss": 0.9172, "val_loss": 1.01318359375},
+    {"step": 30, "train_loss": 0.8389, "val_loss": 0.9853515625},
+    {"step": 45, "train_loss": 1.051, "val_loss": 0.974609375},
+    {"step": 51, "train_loss": 0.6829, "val_loss": null},
+    {"step": 60, "train_loss": 0.8125, "val_loss": 0.970703125},
+    {"step": 75, "train_loss": 0.883544921875, "val_loss": 0.9697265625}
+  ],
+  "base_vs_adapted": {
+    "adapted_win_rate_pct": 58.2,
+    "finetuned_model_wins": 45,
+    "base_win_rate_pct": 41.8,
+    "base_model_wins": 28,
+    "ties": 31
+  },
+  "exported_weights_file": "adaption_qwen3_5_2b_agnishield_blackout_inst_be7873c3.tgz",
+  "exported_weights_bytes": 84673538,
+  "interface_url": "https://adaptionlabs.ai/app/chat/37745840-530c-4438-9004-61b4d0885a80/interface/74ffc399-4b8f-4f1c-86a3-3328eb49bb1a"
+}

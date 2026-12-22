@@ -1,0 +1,33 @@
+{
+  "AgniShield_Core.csv": {
+    "rows": 34,
+    "columns": [
+      "Prompt",
+      "Context",
+      "Completion"
+    ],
+    "null_cells": 0,
+    "duplicate_prompts": 0
+  },
+  "AgniShield_Blackout.csv": {
+    "rows": 11,
+    "columns": [
+      "Prompt",
+      "Context",
+      "Completion"
+    ],
+    "null_cells": 0,
+    "duplicate_prompts": 0
+  },
+  "AgniShield_WindShift_Eval.csv": {
+    "rows": 7,
+    "columns": [
+      "Category",
+      "Prompt",
+      "Context",
+      "Completion"
+    ],
+    "null_cells": 0,
+    "duplicate_prompts": 0
+  }
+}

@@ -14,16 +14,34 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from src.adaptive_ai import ADAPTIVE_STATUS_PATH, REGISTRY_PATH, run_adaptive_cycle
+from src.adaptive_ai import (
+    ADAPTATION_LOG_PATH,
+    ADAPTIVE_STATUS_PATH,
+    REGISTRY_PATH,
+    rollback_production_model,
+    run_adaptive_cycle,
+)
+from src.blackout_clean import (
+    clean_weather_packets,
+    estimate_wind_trajectory,
+    load_clean_terrain,
+    reconstruct_thermal_grid,
+)
+from src.blackout_engine import _precompute_edge_probs
+from src.blackout_pf import score_and_quarantine_sensors
+from src.containment import run_containment_benchmark
 from src.config import (
     BACKEND_ROOT,
     CLEAN_DIR,
+    DATASET_DIR,
     ENGINE1_METRICS_PATH,
     ENGINE1_PREDICTIONS_PATH,
     ENGINE2_METRICS_PATH,
     ENGINE2_PREDICTIONS_PATH,
     MODELS_DIR,
+    PROCESSED_DIR,
     PROJECT_CODE_ROOT,
+    REPORTS_DIR,
     WILDFIRE_FEATURES_PATH,
 )
 from src.engine1_grid import build_static_grid
@@ -146,6 +164,71 @@ def get_spread_simulation(
 @app.post("/api/adaptive/run")
 def trigger_adaptive_check(check_live_feeds: bool = False) -> dict:
     return run_adaptive_cycle(check_live_feeds=check_live_feeds)
+
+
+@app.post("/api/adaptive/rollback")
+def trigger_adaptive_rollback() -> dict:
+    return rollback_production_model()
+
+
+@app.get("/api/adaptive/logs")
+def get_adaptive_logs() -> list:
+    if not ADAPTATION_LOG_PATH.exists():
+        return []
+    return json.loads(ADAPTATION_LOG_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/api/blackout")
+def get_blackout_summary() -> dict:
+    return _read_json(REPORTS_DIR / "blackout_metrics.json")
+
+
+@app.get("/api/blackout/scenario")
+def get_blackout_scenario(scenario_id: str = "CAL01", cutoff_step: int = 42, include_playback: bool = True) -> dict:
+    pred_path = PROCESSED_DIR / "blackout_predictions.csv"
+    if not pred_path.exists():
+        raise HTTPException(status_code=404, detail="blackout_predictions.csv not found")
+    preds = pd.read_csv(pred_path)
+    sub = preds[(preds["scenario_id"] == scenario_id) & (preds["cutoff_step"] == cutoff_step)].copy()
+    if sub.empty:
+        raise HTTPException(status_code=404, detail=f"No predictions for {scenario_id} cutoff {cutoff_step}")
+
+    sub["cell_idx"] = sub["cell_id"].str.slice(1).astype(int)
+    sub = sub.sort_values("cell_idx").reset_index(drop=True)
+    sub["row"] = sub["cell_idx"] // 64
+    sub["col"] = sub["cell_idx"] % 64
+
+    clean_wp = clean_weather_packets(scenario_id, cutoff_step, DATASET_DIR)
+    wind_info = estimate_wind_trajectory(clean_wp, cutoff_step)
+    terrain = load_clean_terrain(DATASET_DIR)
+    sub["elevation_m"] = terrain["elevation_m"].round(1).values
+    sub["land_cover"] = terrain["land_cover"].values
+
+    burn_p = sub["burning_prob"].to_numpy().reshape(64, 64)
+    _, sensor_trust = score_and_quarantine_sensors(scenario_id, cutoff_step, burn_p, DATASET_DIR)
+
+    containment = None
+    if include_playback:
+        bundle = joblib.load(MODELS_DIR / "blackout_transition_ensemble.joblib")
+        resources = pd.read_csv(DATASET_DIR / "core_reference" / "resources.csv")
+        aff_p = sub["affected_prob"].to_numpy().reshape(64, 64)
+        p6 = sub["prob_new_affected_6"].to_numpy().reshape(64, 64)
+        unc = sub["uncertainty"].to_numpy().reshape(64, 64)
+        prob_cube = _precompute_edge_probs(bundle, terrain, wind_info["wind_speed_ms"], wind_info["wind_from_deg"])
+        dispatch_w = 0.75 if wind_info["wind_shift_detected"] else 0.50
+        containment = run_containment_benchmark(
+            terrain, resources, burn_p, aff_p, prob_cube, p6, unc,
+            steps=18, record_frames=True, dispatch_risk_weight=dispatch_w,
+        )
+
+    return {
+        "scenario_id": scenario_id,
+        "cutoff_step": cutoff_step,
+        "wind_info": wind_info,
+        "sensor_trust": list(sensor_trust.values()),
+        "cells": sub[["cell_id", "row", "col", "elevation_m", "land_cover", "burning_prob", "affected_prob", "prob_new_affected_3", "prob_new_affected_6", "uncertainty", "sensor_reliability"]].to_dict(orient="records"),
+        "containment": containment,
+    }
 
 
 if __name__ == "__main__":

@@ -3,116 +3,115 @@
   "best_model_by_pr_auc": "RandomForest",
   "evaluation_population": "64x64 cell-day samples (~24 neg + 3x3 pos cells/day; 2025+ = 365 days -> 8,790 samples)",
   "splits": {
-    "train_sub_2024_q1": 2225,
-    "train_sub_positives": 41,
-    "temporal_cal_2024_q2_q4": 6645,
-    "cal_positives": 45,
-    "test_rows_2025": 8790,
-    "test_positives": 30
+    "train_sub_2024_q1": 2249,
+    "train_sub_positives": 65,
+    "temporal_cal_2024_q2_q4": 6657,
+    "cal_positives": 57,
+    "test_rows_2025": 8802,
+    "test_positives": 42
   },
   "model_comparison_holdout_2025": {
     "DummyClassifier": {
-      "roc_auc": 0.4959,
-      "pr_auc": 0.0034,
+      "roc_auc": 0.4939,
+      "pr_auc": 0.0048,
       "f1": 0.0,
       "precision": 0.0,
       "recall": 0.0,
-      "brier_score": 0.0116,
+      "brier_score": 0.0168,
       "confusion_matrix": [
         [
-          8688,
-          72
+          8654,
+          106
         ],
         [
-          30,
+          42,
           0
         ]
       ],
       "tuned_threshold_on_temporal_cal": 1.0
     },
     "LogisticRegression": {
-      "roc_auc": 0.4767,
-      "pr_auc": 0.0032,
-      "f1": 0.0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "brier_score": 0.0034,
+      "roc_auc": 0.588,
+      "pr_auc": 0.0054,
+      "f1": 0.0143,
+      "precision": 0.0072,
+      "recall": 0.7857,
+      "brier_score": 0.0049,
       "confusion_matrix": [
         [
-          8760,
-          0
+          4224,
+          4536
         ],
         [
-          30,
-          0
+          9,
+          33
         ]
       ],
-      "tuned_threshold_on_temporal_cal": 0.5
+      "tuned_threshold_on_temporal_cal": 0.0107
     },
     "RandomForest": {
-      "roc_auc": 0.648,
-      "pr_auc": 0.0074,
-      "f1": 0.0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "brier_score": 0.0035,
+      "roc_auc": 0.8869,
+      "pr_auc": 0.0477,
+      "f1": 0.0765,
+      "precision": 0.0496,
+      "recall": 0.1667,
+      "brier_score": 0.0047,
       "confusion_matrix": [
         [
-          8496,
-          264
+          8626,
+          134
         ],
         [
-          30,
-          0
+          35,
+          7
         ]
       ],
-      "tuned_threshold_on_temporal_cal": 0.0346
+      "tuned_threshold_on_temporal_cal": 0.057
     },
     "XGBoost": {
-      "roc_auc": 0.4161,
-      "pr_auc": 0.0058,
-      "f1": 0.0198,
-      "precision": 0.0105,
-      "recall": 0.1667,
-      "brier_score": 0.0034,
+      "roc_auc": 0.7957,
+      "pr_auc": 0.0277,
+      "f1": 0.0296,
+      "precision": 0.0165,
+      "recall": 0.1429,
+      "brier_score": 0.0048,
       "confusion_matrix": [
         [
-          8291,
-          469
+          8403,
+          357
         ],
         [
-          25,
-          5
+          36,
+          6
         ]
       ],
-      "tuned_threshold_on_temporal_cal": 0.0121
+      "tuned_threshold_on_temporal_cal": 0.0105
     }
   },
-  "val_roc_auc": 0.4161,
-  "val_pr_auc": 0.0058,
-  "val_f1": 0.0198,
+  "val_roc_auc": 0.7957,
+  "val_pr_auc": 0.0277,
+  "val_f1": 0.0296,
   "calibrated_thresholds": {
-    "medium": 0.0075,
-    "high": 0.01,
-    "extreme": 0.0139
+    "medium": 0.0057,
+    "high": 0.0098,
+    "extreme": 0.0274
   },
   "top_feature_importances": {
-    "soil_moisture_mean": 0.2287,
-    "temp_max_7d_mean": 0.1958,
-    "elevation_m": 0.1025,
-    "wind_speed_max_kmh": 0.0728,
-    "temp_max_c": 0.0727,
-    "vpd_max_kpa": 0.0493,
-    "rh_min_pct": 0.0343,
-    "aspect_deg": 0.0304,
-    "rh_min_7d_mean": 0.0295,
-    "hist_fire_freq_30d": 0.0284
+    "soil_moisture_mean": 0.27,
+    "temp_max_7d_mean": 0.1933,
+    "elevation_m": 0.0742,
+    "wind_speed_max_kmh": 0.072,
+    "temp_max_c": 0.0519,
+    "hist_fire_freq_all": 0.0486,
+    "rh_min_pct": 0.0385,
+    "vpd_max_kpa": 0.0359,
+    "rh_min_7d_mean": 0.0341,
+    "dist_nearest_hist_fire_km": 0.0315
   },
   "prediction_date_ist": "2024-04-22",
   "risk_category_counts": {
-    "Low": 2647,
-    "Medium": 772,
-    "High": 399,
-    "Extreme": 278
+    "Medium": 1859,
+    "High": 1482,
+    "Extreme": 755
   }
 }

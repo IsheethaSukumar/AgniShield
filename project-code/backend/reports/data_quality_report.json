@@ -1,0 +1,55 @@
+{
+  "audit_date": "2026-12-21",
+  "raw_firms": {
+    "total_detections": 14,
+    "unique_ist_dates": 10,
+    "unique_fire_episodes": 10,
+    "sensors": {
+      "VIIRS-NOAA20": 9,
+      "VIIRS-NOAA21": 4,
+      "MODIS-Aqua": 1
+    },
+    "bbox_observed": {
+      "lat_min": 11.3834,
+      "lat_max": 11.43788,
+      "lon_min": 76.67107,
+      "lon_max": 76.71491
+    },
+    "swapped_filenames": [
+      "firms_viirs_noaa20_375m_866819.csv holds N21",
+      "firms_viirs_noaa21_375m_866820.csv holds N20"
+    ],
+    "saturated_pixels": 1
+  },
+  "weather_data": {
+    "rows": 17568,
+    "nulls": 0,
+    "hourly_gaps": 0,
+    "station_coords": [
+      11.42355,
+      76.684494,
+      2235.0
+    ],
+    "spatial_coverage": "single_point_uniform_across_grid"
+  },
+  "positive_tracking_funnel": {
+    "raw_firms_detections": 14,
+    "cleaned_firms_detections": 14,
+    "unique_ist_fire_days": 10,
+    "wildfire_features_next_24h_pos_days": 10,
+    "engine1_grid_total_pos_cell_days": 116,
+    "engine1_2024_pos_cell_days": 86,
+    "engine1_2025_pos_cell_days": 30
+  },
+  "class_imbalance": {
+    "daily_fire_rate_pct": 1.366,
+    "grid_2024_pos_rate_pct": 0.97,
+    "grid_2025_pos_rate_pct": 0.341,
+    "grid_2025_neg_to_pos_ratio": 292.0
+  },
+  "missing_real_rasters": [
+    "SRTM DEM (elevation/slope/aspect)",
+    "Sentinel-2 NDVI",
+    "Land Cover"
+  ]
+}

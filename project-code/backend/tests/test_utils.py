@@ -141,6 +141,43 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(float(wf.iloc[0]["temp_max_lag1"]), float(wf.iloc[0]["temp_max_c"]))
         self.assertEqual(float(wf.iloc[1]["temp_max_lag1"]), float(wf.iloc[0]["temp_max_c"]))
 
+    def test_blackout_no_future_packet_leakage(self) -> None:
+        from src.blackout_clean import clean_weather_packets, load_clean_terrain
+        terrain = load_clean_terrain()
+        self.assertEqual(len(terrain), 4096)
+        self.assertTrue((terrain["fuel_density"] >= 0.0).all())
+        wp30 = clean_weather_packets("BLIND01", 30)
+        self.assertTrue((wp30["available_step"] <= 30).all())
+        self.assertTrue((wp30["wind_from_deg"].between(0.0, 360.0)).all())
+
+    def test_blackout_api_and_3way_containment(self) -> None:
+        from fastapi.testclient import TestClient
+        from api import app
+        client = TestClient(app)
+        bo = client.get("/api/blackout")
+        self.assertEqual(bo.status_code, 200)
+        sc = client.get("/api/blackout/scenario?scenario_id=CAL01&cutoff_step=42&include_playback=true")
+        self.assertEqual(sc.status_code, 200)
+        data = sc.json()
+        self.assertEqual(len(data["cells"]), 4096)
+        self.assertIn("agnishield_adaptive", data["containment"])
+        self.assertIn("no_intervention", data["containment"])
+        self.assertIn("random_dispatch", data["containment"])
+        self.assertIn("sensor_trust", data)
+
+    def test_astar_avoids_water_and_rollback_safe(self) -> None:
+        import numpy as np
+        from src.containment import astar_next_step
+        from src.adaptive_ai import rollback_production_model
+        walkable = np.ones((64, 64), dtype=bool)
+        walkable[10, 11] = False  # Water/fire obstacle
+        elev = np.full((64, 64), 2000.0)
+        nxt, d_km = astar_next_step((10, 10), (10, 13), walkable, elev, speed_cells=2.0)
+        self.assertNotEqual(nxt, (10, 11))
+        self.assertGreater(d_km, 0.0)
+        rb = rollback_production_model()
+        self.assertIn("production_version", rb)
+
 
 if __name__ == "__main__":
     unittest.main()

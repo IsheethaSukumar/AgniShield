@@ -2,21 +2,21 @@
   "rows": 732,
   "columns": 63,
   "missing_values": 0,
-  "observed_next_24h_fire_days": 10,
+  "observed_next_24h_fire_days": 14,
   "fire_danger_counts": {
     "Low": 516,
     "Medium": 175,
     "High": 41
   },
   "corr_with_target_fire_occurrence_24h": {
-    "vpd_max_kpa": 0.2043,
-    "fire_danger_score": 0.1924,
-    "temp_max_7d_mean": 0.1839,
-    "temp_max_c": 0.1819,
-    "rh_min_pct": -0.1754,
-    "nearby_hist_fires_30d": 0.1665,
-    "soil_moisture_mean": -0.1635,
-    "consecutive_dry_days": 0.1177,
-    "rain_prev_7d_mm": -0.0871
+    "vpd_max_kpa": 0.2532,
+    "fire_danger_score": 0.2401,
+    "temp_max_c": 0.2287,
+    "nearby_hist_fires_30d": 0.2253,
+    "temp_max_7d_mean": 0.2229,
+    "rh_min_pct": -0.2151,
+    "soil_moisture_mean": -0.1996,
+    "consecutive_dry_days": 0.1384,
+    "rain_prev_7d_mm": -0.1043
   }
 }

@@ -4,6 +4,7 @@
       "files": {
         "firms_modis_c61_ooty_866818.csv": {
           "rows": 1,
+          "rows_in_bounds": 1,
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
@@ -16,6 +17,7 @@
         },
         "firms_viirs_noaa20_375m_866819.csv": {
           "rows": 4,
+          "rows_in_bounds": 4,
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
@@ -28,6 +30,7 @@
         },
         "firms_viirs_noaa21_375m_866820.csv": {
           "rows": 9,
+          "rows_in_bounds": 9,
           "null_cells": 0,
           "exact_duplicates": 0,
           "satellites": [
@@ -37,10 +40,62 @@
             "2024-03-09",
             "2025-04-08"
           ]
+        },
+        "firms_viirs_noaa20_ooty_2019_2026.csv": {
+          "rows": 30,
+          "rows_in_bounds": 30,
+          "null_cells": 0,
+          "exact_duplicates": 0,
+          "satellites": [
+            "N20"
+          ],
+          "date_range_utc": [
+            "2019-03-07",
+            "2026-04-18"
+          ]
+        },
+        "firms_viirs_noaa21_ooty_2023_2026.csv": {
+          "rows": 12,
+          "rows_in_bounds": 12,
+          "null_cells": 0,
+          "exact_duplicates": 0,
+          "satellites": [
+            "N21"
+          ],
+          "date_range_utc": [
+            "2023-03-03",
+            "2026-04-18"
+          ]
+        },
+        "firms_modis_c61_ooty_2019_2026.csv": {
+          "rows": 4,
+          "rows_in_bounds": 4,
+          "null_cells": 0,
+          "exact_duplicates": 0,
+          "satellites": [
+            "Aqua"
+          ],
+          "date_range_utc": [
+            "2019-03-27",
+            "2026-01-30"
+          ]
+        },
+        "firms_viirs_snpp_ooty_2016_2026.csv": {
+          "rows": 28,
+          "rows_in_bounds": 28,
+          "null_cells": 0,
+          "exact_duplicates": 0,
+          "satellites": [
+            "SNPP"
+          ],
+          "date_range_utc": [
+            "2016-03-08",
+            "2026-04-18"
+          ]
         }
       },
-      "raw_total_rows": 14,
-      "cleaned_total_rows": 14,
+      "raw_total_rows": 88,
+      "cleaned_total_rows": 74,
       "filename_mismatches": [
         "firms_viirs_noaa20_375m_866819.csv contains satellite=['N21'] (expected N20)",
         "firms_viirs_noaa21_375m_866820.csv contains satellite=['N20'] (expected N21)"
@@ -68,53 +123,54 @@
     }
   },
   "integrated_counts": {
-    "fire_detections": 14,
-    "unique_fire_episodes": 10,
-    "distinct_fire_dates_ist": 10,
+    "fire_detections": 74,
+    "unique_fire_episodes": 53,
+    "distinct_fire_dates_ist": 14,
     "total_days": 732
   },
   "detections_by_sensor": {
-    "VIIRS-NOAA20": 9,
-    "VIIRS-NOAA21": 4,
-    "MODIS-Aqua": 1
+    "VIIRS-NOAA20": 30,
+    "VIIRS-SNPP": 28,
+    "VIIRS-NOAA21": 12,
+    "MODIS-Aqua": 4
   },
   "fire_vs_nofire_weather": {
     "temp_max_c": {
-      "fire_day_mean": 22.77,
-      "nofire_day_mean": 19.475,
-      "corr_with_fire_occurred": 0.188
+      "fire_day_mean": 22.879,
+      "nofire_day_mean": 19.455,
+      "corr_with_fire_occurred": 0.23
     },
     "rh_min_pct": {
-      "fire_day_mean": 29.6,
-      "nofire_day_mean": 58.69,
-      "corr_with_fire_occurred": -0.187
+      "fire_day_mean": 29.214,
+      "nofire_day_mean": 58.859,
+      "corr_with_fire_occurred": -0.225
     },
     "vpd_max_kpa": {
-      "fire_day_mean": 1.948,
-      "nofire_day_mean": 0.965,
-      "corr_with_fire_occurred": 0.22
+      "fire_day_mean": 1.966,
+      "nofire_day_mean": 0.959,
+      "corr_with_fire_occurred": 0.266
     },
     "soil_moisture_mean": {
-      "fire_day_mean": 0.19,
+      "fire_day_mean": 0.186,
       "nofire_day_mean": 0.324,
-      "corr_with_fire_occurred": -0.171
+      "corr_with_fire_occurred": -0.209
     },
     "rain_prev_7d_mm": {
-      "fire_day_mean": 6.23,
-      "nofire_day_mean": 31.48,
-      "corr_with_fire_occurred": -0.086
+      "fire_day_mean": 5.543,
+      "nofire_day_mean": 31.634,
+      "corr_with_fire_occurred": -0.105
     },
     "days_since_rain_1mm": {
-      "fire_day_mean": 7.0,
-      "nofire_day_mean": 2.449,
-      "corr_with_fire_occurred": 0.108
+      "fire_day_mean": 7.357,
+      "nofire_day_mean": 2.416,
+      "corr_with_fire_occurred": 0.138
     }
   },
   "monthly_fire_counts": {
     "1": 0,
     "2": 3,
-    "3": 5,
-    "4": 6,
+    "3": 10,
+    "4": 8,
     "5": 0,
     "6": 0,
     "7": 0,

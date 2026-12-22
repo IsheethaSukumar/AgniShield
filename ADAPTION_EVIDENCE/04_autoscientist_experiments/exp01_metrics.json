@@ -1,0 +1,42 @@
+{
+  "experiment": "EXP-01",
+  "experiment_id": "1c3b73a6-b04a-40b0-aba1-7ebfa948451d",
+  "finetune_job_id": "f58b6dc4-4410-4831-9a6d-9e97b85abc9a",
+  "trained_model_name": "adaption_qwen3_5_2b_ooty_wildfire_danger_ass_1c3b73a6",
+  "dataset_id": "f2e4bbb5-e96c-4731-8937-0e7712c103e9",
+  "dataset_name": "ooty_wildfire_danger_assessments (augmented)",
+  "dataset_rows": 1034,
+  "base_model": "Qwen/Qwen3.5-2B",
+  "method": "SFT + LoRA",
+  "config": {
+    "data_format": "chat",
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "n_epochs": 3,
+    "n_evals": 5,
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.01
+  },
+  "status": "completed",
+  "started_at": "2026-12-22T19:06:03.557Z",
+  "completed_at": "2026-12-22T20:25:15.821Z",
+  "loss_curve": [
+    {"step": 1, "train_loss": 0.9735107421875, "val_loss": null},
+    {"step": 15, "train_loss": 0.9856, "val_loss": 0.911376953125},
+    {"step": 27, "train_loss": 0.9495, "val_loss": 0.900390625},
+    {"step": 39, "train_loss": 0.8367, "val_loss": 0.894653320313},
+    {"step": 51, "train_loss": 0.7931, "val_loss": 0.896362304688},
+    {"step": 63, "train_loss": 0.843627929688, "val_loss": 0.892822265625}
+  ],
+  "base_vs_adapted": {
+    "adapted_win_rate_pct": 51.5,
+    "finetuned_model_wins": 34,
+    "base_win_rate_pct": 48.5,
+    "base_model_wins": 31,
+    "ties": 33
+  },
+  "export_options": ["Together AI Weights export", "Hugging Face Add Key", "Kaggle Connect", "Create Interface"]
+}

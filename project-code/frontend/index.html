@@ -2,225 +2,546 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>AgniShield — Wildfire Early Warning & Spread Intelligence</title>
+  <title>AgniShield — Wildfire Early Warning &amp; Containment</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#f97316; --danger:#ef4444; --ok:#22c55e; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    header { padding:14px 24px; background:#020617; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    header h1 { margin:0; font-size:1.25rem; }
-    .badge { padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; }
-    .badge.CRITICAL { background:#7f1d1d; color:#fecaca; }
-    .badge.ELEVATED { background:#7c2d12; color:#fed7aa; }
-    .badge.NORMAL { background:#14532d; color:#bbf7d0; }
-    main { max-width:1400px; margin:0 auto; padding:18px; display:grid; gap:16px; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
-    .kpi-label { font-size:0.78rem; color:var(--muted); text-transform:uppercase; }
-    .kpi-val { font-size:1.45rem; font-weight:700; margin-top:4px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    @media (max-width:950px){ .grid-2 { grid-template-columns:1fr; } }
-    canvas { width:100%; max-width:460px; aspect-ratio:1; border:1px solid var(--border); border-radius:6px; image-rendering:pixelated; cursor:crosshair; display:block; margin:10px auto 0; }
-    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
-    button, select, input { background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:0.85rem; }
-    button { background:var(--accent); border-color:var(--accent); font-weight:600; cursor:pointer; }
-    button.secondary { background:#334155; border-color:#475569; }
-    table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
-    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-weight:600; }
-    .note { font-size:0.78rem; color:var(--muted); margin-top:6px; }
-    .bar-wrap { background:#0f172a; border-radius:4px; height:8px; width:100%; overflow:hidden; margin-top:3px; }
-    .bar { height:100%; background:var(--accent); }
+    :root {
+      --bg: #f5f7f2;
+      --card: #ffffff;
+      --sage: #eaf1e6;
+      --border: #d2decd;
+      --forest: #1b4332;
+      --forest-mid: #2d6a4f;
+      --text: #1a2820;
+      --muted: #55685c;
+      --red: #dc2626;
+      --amber: #d97706;
+      --blue: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; color: var(--forest); }
+    header p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: var(--sage); color: var(--forest); border: 1px solid var(--border); }
+    .badge.warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .badge.crit { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; display: grid; gap: 20px; }
+
+    /* 3 Clear Headline Summary Cards */
+    .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(27,67,50,0.05); }
+    .big-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .big-num { font-size: 1.65rem; font-weight: 800; color: var(--forest); margin: 4px 0; }
+    .big-desc { font-size: 0.86rem; color: var(--muted); }
+
+    /* Simple Controls Bar */
+    .controls-bar {
+      background: var(--sage); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    }
+    .control-group { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--forest); display: flex; align-items: center; gap: 6px; }
+    select, button { font-family: inherit; font-size: 0.88rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--text); }
+    button { background: var(--forest); color: #fff; border-color: var(--forest); font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--forest-mid); }
+    button.secondary { background: #fff; color: var(--forest); }
+    button.secondary:hover { background: var(--sage); }
+
+    /* Map Area */
+    .maps-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+    .maps-grid.single { grid-template-columns: 1fr; max-width: 660px; margin: 0 auto; width: 100%; }
+    @media (max-width: 900px) { .maps-grid { grid-template-columns: 1fr; } }
+
+    .map-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .map-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+    .map-title { font-size: 1rem; font-weight: 700; color: var(--forest); }
+    .map-stat { font-size: 0.88rem; font-weight: 700; color: var(--red); background: #fef2f2; padding: 3px 10px; border-radius: 999px; }
+    .map-stat.good { color: var(--forest); background: var(--sage); }
+    canvas { width: 100%; max-width: 512px; aspect-ratio: 1; border: 1px solid #a3b89c; border-radius: 8px; cursor: crosshair; display: block; margin: 0 auto; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 13px; height: 13px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { background: var(--sage); color: var(--forest); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+    tr.winner { background: var(--sage); font-weight: 700; }
+
+    .units-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+    .unit-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; }
+    .bar-bg { background: #d6e2d1; height: 8px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fg { background: var(--forest-mid); height: 100%; }
   </style>
 </head>
 <body>
+
 <header>
   <div>
-    <h1>AgniShield — Ooty Wildfire Early-Warning &amp; Spread Intelligence</h1>
-    <div class="note" id="alertMsg">Loading forecast...</div>
+    <h1>AgniShield — Wildfire Early Warning &amp; Smart Firefighting</h1>
+    <p>6.4 km × 6.4 km Ooty Forest Grid (Each square = 100 m × 100 m = 1 hectare)</p>
   </div>
-  <div>
-    <span class="badge NORMAL" id="alertBadge">LOADING</span>
-    <span class="badge" style="background:#1e3a8a;color:#bfdbfe;" id="modelVerBadge">Model: --</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="badge" id="windBadge">Wind: Loading...</span>
+    <span class="badge" id="alertBadge">Status: Loading...</span>
   </div>
 </header>
 
 <main>
-  <section class="kpis" id="kpiRow"></section>
-
-  <section class="grid-2">
+  <!-- 3 Plain-English Summary Cards -->
+  <section class="summary-row">
     <div class="card">
-      <h3>Engine 1 — 24h Wildfire Occurrence Risk Grid (64×64, 100m/cell)</h3>
-      <div class="note">Click any cell to inspect coordinates, probability, and risk tier. Cyan triangles = FIRMS detections.</div>
-      <canvas id="riskCanvas" width="64" height="64"></canvas>
-      <div class="note" id="cellInspector">Selected cell: hover or click on grid.</div>
+      <div class="big-label">1. Live Fire &amp; Wind Situation</div>
+      <div class="big-num" id="sumWind">--</div>
+      <div class="big-desc" id="sumWindDesc">Checking weather sensors...</div>
     </div>
-
     <div class="card">
-      <h3>Engine 2 — CA + XGBoost 24h Spread Scenario Simulation</h3>
-      <div class="controls">
-        <label>Horizon:
-          <select id="horizonSel">
-            <option value="prob_1h">+1 Hour (6 ticks)</option>
-            <option value="prob_5h">+5 Hours (30 ticks)</option>
-            <option value="prob_24h" selected>+24 Hours (144 ticks)</option>
-          </select>
-        </label>
-        <label>Wind Shift (°): <input id="windShiftInput" type="number" value="0" step="15" style="width:70px;" /></label>
-        <button id="runSpreadBtn">Simulate Scenario</button>
-      </div>
-      <canvas id="spreadCanvas" width="64" height="64"></canvas>
-      <div class="note" id="spreadStats">Scenario simulation (physics-informed CA; FIRMS lacks perimeter validation).</div>
+      <div class="big-label">2. Forest Saved by AgniShield AI</div>
+      <div class="big-num" id="sumSaved">--</div>
+      <div class="big-desc" id="sumSavedDesc">Comparing AI firefighting vs no firefighters...</div>
+    </div>
+    <div class="card">
+      <div class="big-label">3. Next 24-Hour Ooty Risk</div>
+      <div class="big-num" id="sumRisk">--</div>
+      <div class="big-desc" id="sumRiskDesc">Loading 24-hour wildfire risk forecast...</div>
     </div>
   </section>
 
-  <section class="grid-2">
-    <div class="card">
-      <h3>Explainable AI (Native TreeSHAP Contributions)</h3>
-      <div class="note" id="shapCaveat"></div>
-      <div id="shapCategories" style="margin-top:10px;"></div>
-      <h4 style="margin:14px 0 4px;">Top High-Risk Grid Cell Drivers</h4>
-      <div id="shapTopCells"></div>
+  <!-- Simple Controls -->
+  <section class="controls-bar">
+    <div class="control-group">
+      <label>Fire Scenario:
+        <select id="scSel">
+          <option value="CAL01">Calibration Fire (CAL01)</option>
+          <option value="BLIND01">Unseen Test Fire 1 (BLIND01)</option>
+          <option value="BLIND02">Unseen Test Fire 2 (BLIND02)</option>
+        </select>
+      </label>
+      <label>Time Checkpoint:
+        <select id="cutSel">
+          <option value="18">After 3 Hours (Step 18)</option>
+          <option value="30">After 5 Hours (Step 30)</option>
+          <option value="42" selected>After 7 Hours (Step 42)</option>
+          <option value="54">After 9 Hours (Step 54)</option>
+          <option value="66">After 11 Hours (Step 66)</option>
+        </select>
+      </label>
+      <label>What to Show:
+        <select id="layerSel">
+          <option value="sim_split">Side-by-Side: No Firefighters vs AgniShield AI</option>
+          <option value="sim_adaptive">AgniShield AI Firefighters Only</option>
+          <option value="prob_new_affected_3">Forecast: Where Fire Spreads in 30 Min</option>
+          <option value="prob_new_affected_6">Forecast: Where Fire Spreads in 60 Min</option>
+          <option value="engine1_risk">24-Hour Wildfire Risk Map (Ooty)</option>
+          <option value="uncertainty">Forecast Uncertainty (Where AI is Unsure)</option>
+          <option value="sensor_reliability">Sensor Quality (Drone / Satellite / Ground)</option>
+        </select>
+      </label>
+    </div>
+    <div class="control-group">
+      <button id="playBtn">Play Simulation</button>
+      <button class="secondary" id="stepBtn">Next 10 Min</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <span id="timeLabel" style="font-weight:700;color:var(--forest);font-size:0.9rem;">0 min</span>
+    </div>
+  </section>
+
+  <!-- Clear Map Legend -->
+  <div class="legend" id="legendBox">
+    <div class="legend-item"><span class="dot" style="background:#95b58a;"></span>Safe Forest</div>
+    <div class="legend-item"><span class="dot" style="background:#dc2626;"></span>Burning Now</div>
+    <div class="legend-item"><span class="dot" style="background:#374151;"></span>Already Burned</div>
+    <div class="legend-item"><span class="dot" style="background:#1b4332;"></span>Firebreak Built by Team</div>
+    <div class="legend-item"><span class="dot" style="background:#0284c7;border-radius:50%;"></span>Firefighting Team (U1–U6)</div>
+    <div class="legend-item"><span style="color:var(--red);font-weight:700;">Red Arrow (Top-Right)</span> = Wind Direction</div>
+  </div>
+
+  <!-- Map(s) -->
+  <section class="maps-grid" id="mapsGrid">
+    <div class="map-box">
+      <div class="map-head">
+        <span class="map-title" id="leftTitle">Without Firefighters (Uncontrolled Fire)</span>
+        <span class="map-stat" id="leftStat">0 ha burned</span>
+      </div>
+      <canvas id="cvsLeft" width="512" height="512"></canvas>
+    </div>
+    <div class="map-box" id="rightBox">
+      <div class="map-head">
+        <span class="map-title">With AgniShield Smart AI Teams (U1–U6)</span>
+        <span class="map-stat good" id="rightStat">0 ha burned</span>
+      </div>
+      <canvas id="cvsRight" width="512" height="512"></canvas>
+    </div>
+  </section>
+
+  <div class="card" id="inspectorBox" style="padding:12px 18px;font-size:0.88rem;color:var(--muted);">
+    <b>Tip:</b> Click any square on the map to see its elevation, land cover, spread probability, and sensor quality.
+  </div>
+
+  <!-- Plain-English Bottom Details -->
+  <section class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabTeams">1. Firefighting Results &amp; Teams</button>
+      <button class="tab-btn" data-tab="tabTrust">2. Sensor Trust &amp; Quarantine</button>
+      <button class="tab-btn" data-tab="tabLogs">3. AI Decision Logs</button>
+      <button class="tab-btn" data-tab="tabWhy">4. Why High Risk (SHAP)</button>
+      <button class="tab-btn" data-tab="tabAccuracy">5. Model Accuracy &amp; Adaptive AI</button>
     </div>
 
-    <div class="card">
-      <h3>Adaptive AI &amp; Model Performance Monitoring</h3>
-      <div class="controls">
-        <button class="secondary" id="adaptiveBtn">Run Drift &amp; Retrain Check</button>
+    <div class="pane active" id="tabTeams">
+      <p class="big-desc" id="contHeadline" style="margin-top:0;"></p>
+      <table id="contTable">
+        <thead><tr><th>Strategy</th><th>Total Burned Area</th><th>Time to Contain</th><th>Fires Stopped / Breaks</th><th>Total Distance Traveled</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3 style="margin:18px 0 4px;color:var(--forest);font-size:0.95rem;">Live Status of the 6 Firefighting Teams (U1–U6)</h3>
+      <div class="units-grid" id="unitsGrid"></div>
+    </div>
+
+    <div class="pane" id="tabTrust">
+      <p class="big-desc" style="margin-top:0;">Reliability of each sensor source up to the current time checkpoint. Sources below 0.45 trust are automatically quarantined from the Particle Filter.</p>
+      <table id="trustTable">
+        <thead><tr><th>Sensor Source</th><th>Packets Used</th><th>Quality Hint</th><th>Physics Agreement</th><th>Trust Score</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pane" id="tabLogs">
+      <p class="big-desc" style="margin-top:0;">Step-by-step A* dispatch and strategic firebreak explanations for Teams U1–U6.</p>
+      <table id="logsTable">
+        <thead><tr><th>Time</th><th>Team</th><th>Target Cell</th><th>Moved To</th><th>Action</th><th>Why Chosen</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pane" id="tabWhy">
+      <p class="big-desc" id="shapNote" style="margin-top:0;"></p>
+      <div id="shapBars" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px;"></div>
+      <p class="big-desc" id="shapExample" style="margin-top:14px;background:var(--sage);padding:12px;border-radius:8px;"></p>
+    </div>
+
+    <div class="pane" id="tabAccuracy">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
+        <div>
+          <h3 style="margin:0 0 6px;color:var(--forest);font-size:0.95rem;">24-Hour Fire Risk Model Comparison (2025 Unseen Data)</h3>
+          <table id="e1Table"><thead><tr><th>Model</th><th>ROC-AUC</th><th>PR-AUC</th><th>Recall</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3 style="margin:0 0 6px;color:var(--forest);font-size:0.95rem;">Blackout Spread Accuracy (CAL01 Ground Truth)</h3>
+          <table id="calTable"><thead><tr><th>Time Checkpoint</th><th>Wind</th><th>60-Min ROC-AUC</th><th>60-Min PR-AUC</th><th>Brier</th><th>ECE</th></tr></thead><tbody></tbody></table>
+        </div>
       </div>
-      <div id="adaptivePanel" style="margin-top:10px;"></div>
-      <h4 style="margin:14px 0 4px;">Engine 1 Holdout Model Comparison (2025+)</h4>
-      <table id="modelCmpTable"><thead><tr><th>Model</th><th>ROC-AUC</th><th>PR-AUC</th><th>F1</th><th>Recall</th></tr></thead><tbody></tbody></table>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <span class="big-desc" id="adaptText">Checking weather drift...</span>
+        <div style="display:flex;gap:8px;">
+          <button class="secondary" id="adaptBtn">Re-check Weather Drift</button>
+          <button class="secondary" id="rollbackBtn">Rollback Model</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-let riskCells = [], firmsPts = [], spreadCells = [];
+const N = 64, PX = 512, S = PX / N;
+let overview = null, riskGrid = null, blackout = null, scData = null;
+let curTick = 0, timer = null, hillshade = null;
 
-function riskColor(prob, cat) {
-  if (cat === "Extreme") return [185, 28, 28];
-  if (cat === "High") return [234, 88, 12];
-  if (cat === "Medium") return [234, 179, 8];
-  const g = Math.round(45 + (1 - Math.min(prob * 10, 1)) * 45);
-  return [22, g, 52];
-}
-
-function drawRiskGrid() {
-  const cvs = document.getElementById("riskCanvas");
-  const ctx = cvs.getContext("2d");
-  const img = ctx.createImageData(64, 64);
-  riskCells.forEach(c => {
-    const idx = (c.row * 64 + c.col) * 4;
-    const [r, g, b] = riskColor(c.predicted_probability, c.risk_category);
-    img.data[idx] = r; img.data[idx+1] = g; img.data[idx+2] = b; img.data[idx+3] = 255;
+function buildTerrain(cells) {
+  const elev = new Float32Array(4096);
+  cells.forEach(c => { elev[c.row * 64 + c.col] = c.elevation_m || 2000; });
+  hillshade = cells.map(c => {
+    const r = c.row, col = c.col;
+    const eL = elev[r * 64 + Math.max(0, col - 1)], eR = elev[r * 64 + Math.min(63, col + 1)];
+    const eU = elev[Math.max(0, r - 1) * 64 + col], eD = elev[Math.min(63, r + 1) * 64 + col];
+    const shade = Math.max(-16, Math.min(16, ((eL - eR) + (eU - eD)) * 0.25));
+    const lc = String(c.land_cover || "forest").toLowerCase();
+    const base = lc === "water" ? [124, 168, 196] : lc === "grass" ? [198, 214, 166] : lc === "shrub" ? [178, 199, 150] : [149, 181, 138];
+    return base.map(v => Math.max(0, Math.min(255, Math.round(v + shade))));
   });
-  ctx.putImageData(img, 0, 0);
 }
 
-function drawSpreadGrid() {
-  const col = document.getElementById("horizonSel").value;
-  const cvs = document.getElementById("spreadCanvas");
-  const ctx = cvs.getContext("2d");
-  const img = ctx.createImageData(64, 64);
-  spreadCells.forEach(c => {
-    const p = c[col] || 0;
-    const idx = (c.row * 64 + c.col) * 4;
-    img.data[idx]   = Math.round(15 + p * 240);
-    img.data[idx+1] = Math.round(23 + (p > 0.5 ? (p - 0.5) * 320 : p * 60));
-    img.data[idx+2] = Math.round(42 * (1 - p));
-    img.data[idx+3] = 255;
+function drawCompass(ctx, windInfo) {
+  ctx.strokeStyle = "rgba(27,67,50,0.12)";
+  ctx.lineWidth = 1;
+  for (let g = 10; g < 64; g += 10) {
+    ctx.beginPath(); ctx.moveTo(g * S, 0); ctx.lineTo(g * S, PX); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, g * S); ctx.lineTo(PX, g * S); ctx.stroke();
+  }
+  if (!windInfo) return;
+  const cx = PX - 38, cy = 38;
+  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.strokeStyle = "#1b4332"; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const rad = ((windInfo.wind_from_deg + 180) % 360) * Math.PI / 180;
+  const dx = Math.sin(rad) * 15, dy = -Math.cos(rad) * 15;
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx - dx * 0.5, cy - dy * 0.5); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+  ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1b4332"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("WIND", cx, cy + 33);
+}
+
+function drawSim(canvasId, frames, tickIdx, windInfo) {
+  const ctx = document.getElementById(canvasId).getContext("2d");
+  const f = frames[Math.min(tickIdx, frames.length - 1)];
+  for (let i = 0; i < 4096; i++) {
+    const r = Math.floor(i / 64), c = i % 64, st = f.grid[i];
+    let rgb = hillshade ? hillshade[i] : [149, 181, 138];
+    if (st === 1) rgb = [220, 38, 38];
+    else if (st === 2) rgb = [55, 65, 81];
+    else if (st === 3) rgb = [27, 67, 50];
+    ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    ctx.fillRect(c * S, r * S, S, S);
+    if (st === 1) { ctx.fillStyle = "rgba(253,224,71,0.75)"; ctx.fillRect(c * S + 2, r * S + 2, S - 4, S - 4); }
+  }
+  if (f.units) {
+    f.units.forEach((u, ui) => {
+      ctx.strokeStyle = "rgba(2,132,199,0.55)"; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let t = 0; t <= Math.min(tickIdx, frames.length - 1); t++) {
+        const p = frames[t].units[ui];
+        if (!p) continue;
+        if (t === 0) ctx.moveTo(p.c * S + S / 2, p.r * S + S / 2);
+        else ctx.lineTo(p.c * S + S / 2, p.r * S + S / 2);
+      }
+      ctx.stroke();
+      const ux = u.c * S + S / 2, uy = u.r * S + S / 2;
+      ctx.fillStyle = u.wait > 0 ? "#d97706" : "#0284c7";
+      ctx.beginPath(); ctx.arc(ux, uy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(u.id, ux, uy - 9);
+    });
+  }
+  drawCompass(ctx, windInfo);
+  return f;
+}
+
+function drawHeatmap(canvasId, cells, field, isCat = false) {
+  const ctx = document.getElementById(canvasId).getContext("2d");
+  cells.forEach((cell, i) => {
+    const base = hillshade ? hillshade[i] : [220, 232, 214];
+    let rgb = base;
+    if (isCat) {
+      const cat = cell.risk_category;
+      if (cat === "Extreme") rgb = [185, 28, 28];
+      else if (cat === "High") rgb = [217, 119, 6];
+      else if (cat === "Medium") rgb = [234, 179, 8];
+    } else {
+      const v = Math.min(1, Math.max(0, cell[field] || 0));
+      if (v > 0.02) {
+        const tgt = field === "sensor_reliability" ? [27, 67, 50] : field === "uncertainty" ? [180, 83, 9] : [220, 38, 38];
+        const a = Math.pow(v, 0.72);
+        rgb = [0, 1, 2].map(k => Math.round(base[k] * (1 - a) + tgt[k] * a));
+      }
+    }
+    ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    ctx.fillRect(cell.col * S, cell.row * S, S, S);
   });
-  ctx.putImageData(img, 0, 0);
+  drawCompass(ctx, scData ? scData.wind_info : null);
 }
 
-async function loadAll() {
-  const ov = await (await fetch("/api/overview")).json();
-  document.getElementById("alertBadge").textContent = ov.alert_level;
-  document.getElementById("alertBadge").className = "badge " + ov.alert_level;
-  document.getElementById("alertMsg").textContent = ov.alert_message;
-  document.getElementById("modelVerBadge").textContent = "Model: " + ov.adaptive_ai.production_version;
+function renderMaps() {
+  if (!scData) return;
+  const layer = document.getElementById("layerSel").value;
+  const gridEl = document.getElementById("mapsGrid");
+  const rightBox = document.getElementById("rightBox");
 
-  const env = ov.environmental_conditions;
-  const kpis = [
-    ["Forecast Date", ov.prediction_date_ist],
-    ["Max Temp / Min RH", `${env.temp_max_c}°C / ${env.rh_min_pct}%`],
-    ["Max Wind / VPD", `${env.wind_speed_max_kmh} km/h / ${env.vpd_max_kpa} kPa`],
-    ["Soil Moisture / Dry Days", `${env.soil_moisture_mean} / ${env.consecutive_dry_days}d`],
-    ["Fire Danger Tier", env.fire_danger_label],
-    ["Engine 1 ROC-AUC", ov.engine1_metrics.val_roc_auc],
-  ];
-  document.getElementById("kpiRow").innerHTML = kpis.map(([k,v]) =>
-    `<div class="card"><div class="kpi-label">${k}</div><div class="kpi-val">${v}</div></div>`
+  if (layer === "sim_split") {
+    gridEl.classList.remove("single"); rightBox.style.display = "block";
+    const fL = drawSim("cvsLeft", scData.containment.no_intervention.frames, curTick, scData.wind_info);
+    const fR = drawSim("cvsRight", scData.containment.agnishield_adaptive.frames, curTick, scData.wind_info);
+    document.getElementById("leftTitle").textContent = "Without Firefighters (Uncontrolled Fire)";
+    document.getElementById("leftStat").textContent = `${fL.burned} hectares burned`;
+    document.getElementById("rightStat").textContent = `${fR.burned} ha burned • ${fR.firebreaks} breaks`;
+    document.getElementById("timeLabel").textContent = `${fR.tick * 10} min elapsed`;
+    renderUnits(fR.units);
+    return;
+  }
+
+  gridEl.classList.add("single"); rightBox.style.display = "none";
+  if (layer === "sim_adaptive") {
+    const f = drawSim("cvsLeft", scData.containment.agnishield_adaptive.frames, curTick, scData.wind_info);
+    document.getElementById("leftTitle").textContent = "With AgniShield Smart AI Teams (U1–U6)";
+    document.getElementById("leftStat").textContent = `${f.burned} ha burned`;
+    document.getElementById("timeLabel").textContent = `${f.tick * 10} min elapsed`;
+    renderUnits(f.units);
+  } else if (layer === "engine1_risk" && riskGrid) {
+    drawHeatmap("cvsLeft", riskGrid.cells, "predicted_probability", true);
+    document.getElementById("leftTitle").textContent = `24-Hour Fire Risk Map for Ooty (${riskGrid.target_date_ist})`;
+    document.getElementById("leftStat").textContent = "Red = Extreme, Orange = High";
+  } else {
+    drawHeatmap("cvsLeft", scData.cells, layer, false);
+    const titles = {
+      prob_new_affected_3: "Where the Fire Will Spread in the Next 30 Minutes",
+      prob_new_affected_6: "Where the Fire Will Spread in the Next 60 Minutes",
+      uncertainty: "Where the AI Is Most Uncertain (Amber = Higher Uncertainty)",
+      sensor_reliability: "Drone, Satellite & Ground Sensor Quality (Dark Green = Best)",
+    };
+    document.getElementById("leftTitle").textContent = titles[layer] || layer;
+    document.getElementById("leftStat").textContent = `${scData.scenario_id} • Step ${scData.cutoff_step}`;
+  }
+}
+
+function renderUnits(units) {
+  document.getElementById("unitsGrid").innerHTML = units.map(u => {
+    const pct = Math.min(100, Math.round((u.rem / 14) * 100));
+    const status = u.wait > 0 ? `Resting / Refilling (${u.wait * 10} min)` : `Active • ${u.rem} cells left`;
+    return `<div class="unit-card">
+      <div style="display:flex;justify-content:space-between;"><b>Team ${u.id}</b><span>Grid (${u.r}, ${u.c})</span></div>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:2px;">${status}</div>
+      <div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+}
+
+async function loadScenario() {
+  const sc = document.getElementById("scSel").value;
+  const cut = document.getElementById("cutSel").value;
+  scData = await (await fetch(`/api/blackout/scenario?scenario_id=${sc}&cutoff_step=${cut}&include_playback=true`)).json();
+  buildTerrain(scData.cells);
+  curTick = 0;
+
+  const w = scData.wind_info;
+  const wb = document.getElementById("windBadge");
+  wb.textContent = w.wind_shift_detected ? `⚠ Sudden Wind Shift (${w.shift_deg}°)` : `Wind Steady (${w.wind_speed_ms} m/s)`;
+  wb.className = "badge " + (w.wind_shift_detected ? "warn" : "");
+
+  document.getElementById("sumWind").textContent = `${w.wind_speed_ms} m/s @ ${w.wind_from_deg}°`;
+  document.getElementById("sumWindDesc").textContent = w.wind_shift_detected
+    ? `Sudden ${w.shift_deg}° wind shift detected! Temp ${w.temp_c}°C, Humidity ${w.humidity_pct}%.`
+    : `Steady wind. Temp ${w.temp_c}°C, Humidity ${w.humidity_pct}%.`;
+
+  const c = scData.containment;
+  document.getElementById("sumSaved").textContent = `${c.cells_saved_vs_no_intervention} Hectares Saved`;
+  document.getElementById("sumSavedDesc").textContent =
+    `${c.pct_reduction_vs_no_intervention}% less forest burned (${c.agnishield_adaptive.burned_ha} ha vs ${c.no_intervention.burned_ha} ha without help).`;
+
+  document.getElementById("contHeadline").textContent =
+    `Over 3 hours on ${sc}, AgniShield AI contained the fire in ${c.agnishield_adaptive.containment_time_min} min (vs ${c.no_intervention.containment_time_min} min uncontrolled) using ${c.agnishield_adaptive.resource_consumption_cells} team actions instead of ${c.baseline.resource_consumption_cells}.`;
+
+  document.querySelector("#contTable tbody").innerHTML = [
+    ["No Firefighters", c.no_intervention, false],
+    ["Random Dispatch", c.random_dispatch, false],
+    ["Basic Nearest-Fire Dispatch", c.baseline, false],
+    ["AgniShield Smart AI (A* + Lookahead)", c.agnishield_adaptive, true],
+  ].map(([name, m, win]) =>
+    `<tr class="${win ? "winner" : ""}"><td>${name}</td><td>${m.burned_ha} hectares</td><td>${m.containment_time_min} min</td><td>${m.resource_consumption_cells}</td><td>${m.total_unit_travel_km} km</td></tr>`
   ).join("");
 
-  const tbody = document.querySelector("#modelCmpTable tbody");
-  tbody.innerHTML = Object.entries(ov.engine1_metrics.model_comparison_holdout_2025).map(([m, r]) =>
-    `<tr><td>${m}</td><td>${r.roc_auc ?? "-"}</td><td>${r.pr_auc ?? "-"}</td><td>${r.f1}</td><td>${r.recall}</td></tr>`
+  document.querySelector("#trustTable tbody").innerHTML = (scData.sensor_trust || []).map(s =>
+    `<tr><td><b>${s.source_id}</b></td><td>${s.packet_count}</td><td>${s.mean_quality_hint}</td><td>${s.agreement_with_physics}</td><td><b>${s.trust_score}</b></td><td>${s.status}</td></tr>`
   ).join("");
 
-  renderAdaptive(ov.adaptive_ai);
+  document.querySelector("#logsTable tbody").innerHTML = (c.agnishield_adaptive.decision_logs || []).slice(0, 15).map(l =>
+    `<tr><td>${l.tick * 10} min</td><td><b>${l.unit_id}</b></td><td>(${l.target[0]}, ${l.target[1]})</td><td>(${l.moved_to[0]}, ${l.moved_to[1]})</td><td>${l.action}</td><td>${l.reason}</td></tr>`
+  ).join("");
 
-  const rg = await (await fetch("/api/risk-grid")).json();
-  riskCells = rg.cells; firmsPts = rg.firms_detections;
-  drawRiskGrid();
-  renderShap(rg.shap_explanations);
-
-  await loadSpread(2, 17, 0);
+  renderMaps();
 }
 
-function renderShap(shap) {
-  document.getElementById("shapCaveat").textContent = `${shap.method} — ${shap.scientific_caveat}`;
-  document.getElementById("shapCategories").innerHTML = Object.entries(shap.category_contribution_pct).map(([k, pct]) =>
-    `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>${k}</span><span>${pct}%</span></div><div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div></div>`
+async function init() {
+  [overview, riskGrid, blackout] = await Promise.all([
+    fetch("/api/overview").then(r => r.json()),
+    fetch("/api/risk-grid").then(r => r.json()),
+    fetch("/api/blackout").then(r => r.json()),
+  ]);
+
+  const ab = document.getElementById("alertBadge");
+  ab.textContent = `Ooty Alert: ${overview.alert_level}`;
+  ab.className = "badge " + (overview.alert_level === "CRITICAL" ? "crit" : overview.alert_level === "ELEVATED" ? "warn" : "");
+
+  const rc = overview.engine1_metrics.risk_category_counts || {};
+  document.getElementById("sumRisk").textContent = `${rc.Extreme || 0} Extreme Zones`;
+  document.getElementById("sumRiskDesc").textContent =
+    `${rc.High || 0} High-risk & ${rc.Medium || 0} Medium-risk 100m zones forecast for ${overview.prediction_date_ist}.`;
+
+  document.querySelector("#e1Table tbody").innerHTML = Object.entries(overview.engine1_metrics.model_comparison_holdout_2025).map(([m, r]) =>
+    `<tr><td>${m}</td><td>${r.roc_auc ?? "-"}</td><td>${r.pr_auc ?? "-"}</td><td>${r.recall}</td></tr>`
+  ).join("");
+
+  document.querySelector("#calTable tbody").innerHTML = blackout.cal01_cutoff_validation.map(c =>
+    `<tr><td>After ${c.cutoff_step * 10} min (Step ${c.cutoff_step})</td><td>${c.wind_speed_ms} m/s @ ${c.wind_from_deg}°</td><td>${c.roc_auc_6}</td><td>${c.pr_auc_6}</td><td>${c.brier_6}</td><td>${c.ece_6 ?? "-"}</td></tr>`
+  ).join("");
+
+  const shap = riskGrid.shap_explanations;
+  document.getElementById("shapNote").textContent = "How much each group of factors pushed the AI's wildfire risk prediction up or down (statistical attribution, not direct causality):";
+  document.getElementById("shapBars").innerHTML = Object.entries(shap.category_contribution_pct).map(([k, pct]) =>
+    `<div class="unit-card"><div style="display:flex;justify-content:space-between;"><b>${k}</b><span>${pct}%</span></div><div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div></div>`
   ).join("");
   const top = shap.top_risk_cells_explained[0];
   if (top) {
-    document.getElementById("shapTopCells").innerHTML =
-      `<div class="note"><b>${top.grid_id}</b> (${top.risk_category}, p=${top.predicted_probability}, conf=${top.prediction_confidence}): ` +
-      top.top_shap_drivers.map(d => `${d.feature}=${d.value} (${d.shap_log_odds > 0 ? "+" : ""}${d.shap_log_odds})`).join(", ") + "</div>";
+    document.getElementById("shapExample").innerHTML =
+      `<b>Example High-Risk Spot (${top.grid_id}):</b> Predicted fire probability = <b>${(top.predicted_probability * 100).toFixed(1)}%</b> (${top.risk_category}). Top drivers: ` +
+      top.top_shap_drivers.map(d => `${d.feature} = ${d.value}`).join(", ") + ".";
   }
+
+  const ad = overview.adaptive_ai;
+  document.getElementById("adaptText").textContent =
+    `Active Model: ${ad.production_version} • Weather Drift Detected: ${ad.feature_drift.overall_drift_detected ? "Yes" : "No"} • Retrain Safety Check: ${ad.retrain_decision}`;
+
+  await loadScenario();
 }
 
-function renderAdaptive(ad) {
-  const driftRows = Object.entries(ad.feature_drift.details).map(([f, d]) =>
-    `<tr><td>${f}</td><td>${d.psi}</td><td>${d.status}</td></tr>`
-  ).join("");
-  document.getElementById("adaptivePanel").innerHTML =
-    `<div class="note">Production: <b>${ad.production_version}</b> | Drift Detected: <b>${ad.feature_drift.overall_drift_detected}</b> | Retrain: <b>${ad.retrain_decision}</b></div>` +
-    `<table><thead><tr><th>Feature</th><th>PSI</th><th>Status</th></tr></thead><tbody>${driftRows}</tbody></table>`;
-}
-
-async function loadSpread(r, c, shift) {
-  const sp = await (await fetch(`/api/spread-simulation?spark_row=${r}&spark_col=${c}&wind_shift_deg=${shift}`)).json();
-  spreadCells = sp.cells;
-  drawSpreadGrid();
-  document.getElementById("spreadStats").textContent =
-    `Spark (${r},${c}), Wind Shift ${shift}° -> >50% Burn Prob Cells: +1h=${sp.cells_prob_1h_gt_50pct}, +5h=${sp.cells_prob_5h_gt_50pct}, +24h=${sp.cells_prob_24h_gt_50pct}. (${sp.disclaimer})`;
-}
-
-document.getElementById("horizonSel").addEventListener("change", drawSpreadGrid);
-document.getElementById("runSpreadBtn").addEventListener("click", () => {
-  const shift = parseFloat(document.getElementById("windShiftInput").value || "0");
-  loadSpread(2, 17, shift);
+document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab-btn, .pane").forEach(el => el.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.tab).classList.add("active");
+}));
+document.getElementById("scSel").addEventListener("change", loadScenario);
+document.getElementById("cutSel").addEventListener("change", loadScenario);
+document.getElementById("layerSel").addEventListener("change", renderMaps);
+document.getElementById("stepBtn").addEventListener("click", () => {
+  if (!scData) return;
+  curTick = Math.min(scData.containment.agnishield_adaptive.frames.length - 1, curTick + 1);
+  renderMaps();
 });
-document.getElementById("adaptiveBtn").addEventListener("click", async () => {
-  const res = await (await fetch("/api/adaptive/run", { method: "POST" })).json();
-  renderAdaptive(res);
+document.getElementById("resetBtn").addEventListener("click", () => { curTick = 0; renderMaps(); });
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById("playBtn").textContent = "Play Simulation"; return; }
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => {
+    if (!scData) return;
+    const maxT = scData.containment.agnishield_adaptive.frames.length - 1;
+    curTick = curTick < maxT ? curTick + 1 : 0;
+    renderMaps();
+  }, 400);
 });
-document.getElementById("riskCanvas").addEventListener("click", (e) => {
+document.getElementById("adaptBtn").addEventListener("click", async () => {
+  const ad = await (await fetch("/api/adaptive/run", { method: "POST" })).json();
+  document.getElementById("adaptText").textContent =
+    `Active Model: ${ad.production_version} • Weather Drift Detected: ${ad.feature_drift.overall_drift_detected ? "Yes" : "No"} • Retrain Safety Check: ${ad.retrain_decision}`;
+});
+document.getElementById("rollbackBtn").addEventListener("click", async () => {
+  const rb = await (await fetch("/api/adaptive/rollback", { method: "POST" })).json();
+  document.getElementById("adaptText").textContent =
+    `Rollback Check -> Active Model: ${rb.production_version} (${rb.reason || "rolled back"})`;
+});
+["cvsLeft", "cvsRight"].forEach(id => document.getElementById(id).addEventListener("click", (e) => {
+  if (!scData) return;
   const rect = e.target.getBoundingClientRect();
   const c = Math.floor(((e.clientX - rect.left) / rect.width) * 64);
   const r = Math.floor(((e.clientY - rect.top) / rect.height) * 64);
-  const cell = riskCells.find(x => x.row === r && x.col === c);
+  const cell = scData.cells.find(x => x.row === r && x.col === c);
   if (cell) {
-    document.getElementById("cellInspector").textContent =
-      `${cell.grid_id} (${cell.latitude}, ${cell.longitude}) | Elev ${cell.elevation_m}m, Slope ${cell.slope_deg}° | Prob=${cell.predicted_probability} (${cell.risk_category})`;
+    document.getElementById("inspectorBox").innerHTML =
+      `<b>Selected Square ${cell.cell_id} (Row ${r}, Col ${c}):</b> Elevation <b>${cell.elevation_m} m</b> (${cell.land_cover}) • Burning now: <b>${(cell.burning_prob * 100).toFixed(0)}%</b> • 30-min spread chance: <b>${(cell.prob_new_affected_3 * 100).toFixed(0)}%</b> • 60-min spread chance: <b>${(cell.prob_new_affected_6 * 100).toFixed(0)}%</b> • Sensor quality: <b>${(cell.sensor_reliability * 100).toFixed(0)}%</b>`;
   }
-});
+}));
 
-loadAll();
+init();
 </script>
 </body>
 </html>

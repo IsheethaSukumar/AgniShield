@@ -3,66 +3,66 @@
   "scientific_caveat": "TreeSHAP values quantify statistical feature contributions to the model's log-odds prediction on this dataset. They are model explanations, NOT causal evidence of physical ignition.",
   "target_date_ist": "2024-04-22",
   "global_mean_abs_shap": {
-    "elevation_m": 1.0044,
-    "temp_max_7d_mean": 0.8778,
-    "soil_moisture_mean": 0.4974,
-    "aspect_deg": 0.472,
-    "rh_min_7d_mean": 0.3285,
-    "vpd_max_kpa": 0.1925,
-    "temp_max_c": 0.1896,
-    "slope_deg": 0.1199,
-    "vegetation_density": 0.109,
-    "dist_nearest_hist_fire_km": 0.0694,
-    "ndvi_proxy": 0.0534,
-    "wind_speed_max_kmh": 0.0416,
-    "rain_prev_7d_mm": 0.0279,
-    "consecutive_dry_days": 0.0164,
-    "hist_fire_freq_30d": 0.0054,
-    "month": 0.0043,
-    "rh_min_pct": 0.0038,
-    "precip_sum_mm": 0.0023,
+    "elevation_m": 1.3185,
+    "temp_max_7d_mean": 0.8454,
+    "rh_min_7d_mean": 0.574,
+    "soil_moisture_mean": 0.4914,
+    "aspect_deg": 0.3925,
+    "vegetation_density": 0.2159,
+    "vpd_max_kpa": 0.2001,
+    "dist_nearest_hist_fire_km": 0.1646,
+    "wind_speed_max_kmh": 0.1336,
+    "ndvi_proxy": 0.0945,
+    "temp_max_c": 0.091,
+    "slope_deg": 0.0574,
+    "rain_prev_7d_mm": 0.037,
+    "hist_fire_freq_all": 0.0096,
+    "hist_fire_freq_30d": 0.0074,
+    "consecutive_dry_days": 0.0062,
+    "rh_min_pct": 0.0025,
     "land_cover_code": 0.0,
-    "hist_fire_freq_all": 0.0
+    "precip_sum_mm": 0.0,
+    "month": 0.0
   },
   "category_contribution_pct": {
-    "Weather": 41.95,
-    "Vegetation & Terrain": 43.8,
-    "Historical Fires": 1.86,
-    "Environmental": 12.39
+    "Weather": 40.71,
+    "Vegetation & Terrain": 44.79,
+    "Historical Fires": 3.91,
+    "Environmental": 10.59
   },
   "top_risk_cells_explained": [
     {
-      "grid_id": "G_42_11",
+      "grid_id": "G_42_13",
       "latitude": 11.40162,
-      "longitude": 76.67376,
-      "predicted_probability": 0.0527,
+      "longitude": 76.67559,
+      "predicted_probability": 0.382,
       "risk_category": "Extreme",
-      "prediction_confidence": 0.895,
+      "prediction_confidence": 0.236,
       "top_shap_drivers": [
         {
           "feature": "temp_max_7d_mean",
           "value": 24.3,
-          "shap_log_odds": 1.1344
+          "shap_log_odds": 1.0876
         },
         {
           "feature": "soil_moisture_mean",
           "value": 0.171,
-          "shap_log_odds": 0.6691
+          "shap_log_odds": 0.6703
         },
         {
           "feature": "elevation_m",
-          "value": 2134.8,
-          "shap_log_odds": 0.6614
+          "value": 2151.5,
+          "shap_log_odds": 0.5492
         },
         {
           "feature": "rh_min_7d_mean",
           "value": 34.143,
-          "shap_log_odds": 0.3797
+          "shap_log_odds": 0.4625
         },
         {
           "feature": "vpd_max_kpa",
           "value": 1.963,
-          "shap_log_odds": 0.2624
+          "shap_log_odds": 0.251
         }
       ]
     },
@@ -70,104 +70,34 @@
       "grid_id": "G_42_12",
       "latitude": 11.40162,
       "longitude": 76.67467,
-      "predicted_probability": 0.0527,
+      "predicted_probability": 0.382,
       "risk_category": "Extreme",
-      "prediction_confidence": 0.895,
+      "prediction_confidence": 0.236,
       "top_shap_drivers": [
         {
           "feature": "temp_max_7d_mean",
           "value": 24.3,
-          "shap_log_odds": 1.1344
+          "shap_log_odds": 1.0876
         },
         {
           "feature": "soil_moisture_mean",
           "value": 0.171,
-          "shap_log_odds": 0.6691
+          "shap_log_odds": 0.6626
         },
         {
           "feature": "elevation_m",
           "value": 2143.1,
-          "shap_log_odds": 0.6614
+          "shap_log_odds": 0.5542
         },
         {
           "feature": "rh_min_7d_mean",
           "value": 34.143,
-          "shap_log_odds": 0.3797
+          "shap_log_odds": 0.4522
         },
         {
           "feature": "vpd_max_kpa",
           "value": 1.963,
-          "shap_log_odds": 0.2624
-        }
-      ]
-    },
-    {
-      "grid_id": "G_41_12",
-      "latitude": 11.40252,
-      "longitude": 76.67467,
-      "predicted_probability": 0.0527,
-      "risk_category": "Extreme",
-      "prediction_confidence": 0.895,
-      "top_shap_drivers": [
-        {
-          "feature": "temp_max_7d_mean",
-          "value": 24.3,
-          "shap_log_odds": 1.1344
-        },
-        {
-          "feature": "soil_moisture_mean",
-          "value": 0.171,
-          "shap_log_odds": 0.6691
-        },
-        {
-          "feature": "elevation_m",
-          "value": 2136.6,
-          "shap_log_odds": 0.6614
-        },
-        {
-          "feature": "rh_min_7d_mean",
-          "value": 34.143,
-          "shap_log_odds": 0.3797
-        },
-        {
-          "feature": "vpd_max_kpa",
-          "value": 1.963,
-          "shap_log_odds": 0.2624
-        }
-      ]
-    },
-    {
-      "grid_id": "G_41_11",
-      "latitude": 11.40252,
-      "longitude": 76.67376,
-      "predicted_probability": 0.0527,
-      "risk_category": "Extreme",
-      "prediction_confidence": 0.895,
-      "top_shap_drivers": [
-        {
-          "feature": "temp_max_7d_mean",
-          "value": 24.3,
-          "shap_log_odds": 1.1344
-        },
-        {
-          "feature": "soil_moisture_mean",
-          "value": 0.171,
-          "shap_log_odds": 0.6691
-        },
-        {
-          "feature": "elevation_m",
-          "value": 2128.2,
-          "shap_log_odds": 0.6614
-        },
-        {
-          "feature": "rh_min_7d_mean",
-          "value": 34.143,
-          "shap_log_odds": 0.3812
-        },
-        {
-          "feature": "vpd_max_kpa",
-          "value": 1.963,
-          "shap_log_odds": 0.2619
+          "shap_log_odds": 0.2581
         }
       ]
     },
@@ -175,34 +105,104 @@
       "grid_id": "G_43_12",
       "latitude": 11.40072,
       "longitude": 76.67467,
-      "predicted_probability": 0.0524,
+      "predicted_probability": 0.382,
       "risk_category": "Extreme",
-      "prediction_confidence": 0.895,
+      "prediction_confidence": 0.236,
       "top_shap_drivers": [
         {
           "feature": "temp_max_7d_mean",
           "value": 24.3,
-          "shap_log_odds": 1.1344
+          "shap_log_odds": 1.0876
         },
         {
           "feature": "soil_moisture_mean",
           "value": 0.171,
-          "shap_log_odds": 0.6691
+          "shap_log_odds": 0.6703
         },
         {
           "feature": "elevation_m",
           "value": 2149.8,
-          "shap_log_odds": 0.6605
+          "shap_log_odds": 0.5492
         },
         {
           "feature": "rh_min_7d_mean",
           "value": 34.143,
-          "shap_log_odds": 0.381
+          "shap_log_odds": 0.4571
         },
         {
           "feature": "vpd_max_kpa",
           "value": 1.963,
-          "shap_log_odds": 0.2624
+          "shap_log_odds": 0.2531
+        }
+      ]
+    },
+    {
+      "grid_id": "G_41_12",
+      "latitude": 11.40252,
+      "longitude": 76.67467,
+      "predicted_probability": 0.382,
+      "risk_category": "Extreme",
+      "prediction_confidence": 0.236,
+      "top_shap_drivers": [
+        {
+          "feature": "temp_max_7d_mean",
+          "value": 24.3,
+          "shap_log_odds": 1.0869
+        },
+        {
+          "feature": "soil_moisture_mean",
+          "value": 0.171,
+          "shap_log_odds": 0.6626
+        },
+        {
+          "feature": "elevation_m",
+          "value": 2136.6,
+          "shap_log_odds": 0.5542
+        },
+        {
+          "feature": "rh_min_7d_mean",
+          "value": 34.143,
+          "shap_log_odds": 0.4668
+        },
+        {
+          "feature": "vpd_max_kpa",
+          "value": 1.963,
+          "shap_log_odds": 0.2532
+        }
+      ]
+    },
+    {
+      "grid_id": "G_41_13",
+      "latitude": 11.40252,
+      "longitude": 76.67559,
+      "predicted_probability": 0.382,
+      "risk_category": "Extreme",
+      "prediction_confidence": 0.236,
+      "top_shap_drivers": [
+        {
+          "feature": "temp_max_7d_mean",
+          "value": 24.3,
+          "shap_log_odds": 1.0829
+        },
+        {
+          "feature": "soil_moisture_mean",
+          "value": 0.171,
+          "shap_log_odds": 0.6626
+        },
+        {
+          "feature": "elevation_m",
+          "value": 2145.2,
+          "shap_log_odds": 0.5962
+        },
+        {
+          "feature": "rh_min_7d_mean",
+          "value": 34.143,
+          "shap_log_odds": 0.4779
+        },
+        {
+          "feature": "vpd_max_kpa",
+          "value": 1.963,
+          "shap_log_odds": 0.2532
         }
       ]
     }

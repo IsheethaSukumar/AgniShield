@@ -45,6 +45,10 @@ FIRMS_FILES: list[str] = [
     "firms_modis_c61_ooty_866818.csv",
     "firms_viirs_noaa20_375m_866819.csv",
     "firms_viirs_noaa21_375m_866820.csv",
+    "firms_viirs_noaa20_ooty_2019_2026.csv",
+    "firms_viirs_noaa21_ooty_2023_2026.csv",
+    "firms_modis_c61_ooty_2019_2026.csv",
+    "firms_viirs_snpp_ooty_2016_2026.csv",
 ]
 WEATHER_FILE_CANDIDATES: list[str] = [
     "weather_dataset.csv",

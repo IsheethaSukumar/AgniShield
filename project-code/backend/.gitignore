@@ -14,7 +14,8 @@ venv/
 Thumbs.db
 .vscode/
 
-# Generated artifacts (uncomment if you don't want to commit outputs)
+# Large raw FIRMS archives (>100 MB GitHub limit)
+../Dataset/raw/archives/
 # data/
 # reports/
 # models/*.joblib

@@ -8,6 +8,7 @@ import logging
 from pathlib import Path
 
 from src.adaptive_ai import run_adaptive_cycle
+from src.blackout_engine import run_blackout_pipeline
 from src.config import RAW_DIR, WILDFIRE_FEATURES_PATH, ensure_dirs
 from src.engine1_grid import build_grid_training_samples
 from src.engine1_xgboost import train_and_predict_engine1
@@ -65,8 +66,11 @@ def run_pipeline(data_dir: Path = RAW_DIR, skip_eda: bool = False) -> dict:
     print("[10/11] Adaptive AI: Running drift detection & versioned model monitoring...")
     adaptive_status = run_adaptive_cycle()
 
-    print("[11/11] Explainable AI: Computing exact TreeSHAP attributions...")
+    print("[11/12] Explainable AI: Computing exact TreeSHAP attributions...")
     shap_report = compute_shap_explanations()
+
+    print("[12/12] Blackout Wind-Shift: Running ensemble & CAL01/BLIND01/BLIND02 forecasts...")
+    blackout_metrics = run_blackout_pipeline()
 
     summary = {
         "fire_detections": int(len(ev_integ)),
@@ -88,6 +92,12 @@ def run_pipeline(data_dir: Path = RAW_DIR, skip_eda: bool = False) -> dict:
             "retrain_decision": adaptive_status["retrain_decision"],
         },
         "shap_category_pct": shap_report["category_contribution_pct"],
+        "blackout_wind_shift": {
+            "transition_ensemble_roc_auc": blackout_metrics["transition_ensemble_metrics"]["ensemble_roc_auc"],
+            "transition_ensemble_pr_auc": blackout_metrics["transition_ensemble_metrics"]["ensemble_pr_auc"],
+            "cal01_mean_roc_auc_6": blackout_metrics["cal01_mean_roc_auc_6"],
+            "cal01_mean_pr_auc_6": blackout_metrics["cal01_mean_pr_auc_6"],
+        },
     }
     print("\n=== DONE ===")
     print(json.dumps(summary, indent=2))

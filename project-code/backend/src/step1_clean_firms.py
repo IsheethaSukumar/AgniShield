@@ -15,22 +15,44 @@ def clean_firms(raw_dir: Path = RAW_DIR, out_dir: Path = CLEAN_DIR) -> tuple[pd.
     mismatches = []
 
     for fname in FIRMS_FILES:
-        df = pd.read_csv(raw_dir / fname)
-        sats = sorted(df["satellite"].astype(str).unique().tolist())
+        path = raw_dir / fname
+        # Chunked read keeps memory bounded even for large FIRMS archive CSVs
+        chunks = []
+        raw_rows = 0
+        null_cells = 0
+        sats_set: set[str] = set()
+        min_d, max_d = "9999", "0000"
+        for chunk in pd.read_csv(path, chunksize=200_000):
+            raw_rows += len(chunk)
+            null_cells += int(chunk.isna().sum().sum())
+            sats_set.update(chunk["satellite"].astype(str).unique())
+            c_min, c_max = str(chunk["acq_date"].min()), str(chunk["acq_date"].max())
+            if c_min < min_d:
+                min_d = c_min
+            if c_max > max_d:
+                max_d = c_max
+            geo = chunk[chunk["latitude"].between(*LAT_BOUNDS) & chunk["longitude"].between(*LON_BOUNDS)]
+            if not geo.empty:
+                chunks.append(geo)
+
+        df = pd.concat(chunks, ignore_index=True) if chunks else pd.DataFrame()
+        sats = sorted(sats_set)
 
         if "noaa20" in fname.lower() and "N21" in sats:
             mismatches.append(f"{fname} contains satellite={sats} (expected N20)")
         elif "noaa21" in fname.lower() and "N20" in sats:
             mismatches.append(f"{fname} contains satellite={sats} (expected N21)")
 
-        df["source_file"] = fname
-        frames.append(df)
+        if not df.empty:
+            df["source_file"] = fname
+            frames.append(df)
         file_reports[fname] = {
-            "rows": int(len(df)),
-            "null_cells": int(df.isna().sum().sum()),
-            "exact_duplicates": int(df.duplicated().sum()),
+            "rows": raw_rows,
+            "rows_in_bounds": int(len(df)),
+            "null_cells": null_cells,
+            "exact_duplicates": int(df.duplicated().sum()) if not df.empty else 0,
             "satellites": sats,
-            "date_range_utc": [str(df["acq_date"].min()), str(df["acq_date"].max())],
+            "date_range_utc": [min_d, max_d],
         }
 
     firms = pd.concat(frames, ignore_index=True)
@@ -75,9 +97,9 @@ def clean_firms(raw_dir: Path = RAW_DIR, out_dir: Path = CLEAN_DIR) -> tuple[pd.
     firms["confidence_level"] = [c[0] for c in conf]
     firms["confidence_score"] = [c[1] for c in conf]
 
-    sat_names = {"N20": "VIIRS-NOAA20", "N21": "VIIRS-NOAA21", "Aqua": "MODIS-Aqua", "Terra": "MODIS-Terra"}
+    sat_names = {"N20": "VIIRS-NOAA20", "N21": "VIIRS-NOAA21", "SNPP": "VIIRS-SNPP", "Aqua": "MODIS-Aqua", "Terra": "MODIS-Terra"}
     firms["sensor_label"] = firms["satellite"].map(sat_names).fillna(firms["instrument"] + "-" + firms["satellite"])
-    firms["is_saturated"] = (firms["instrument"].str.upper() == "VIIRS") & (firms["brightness"] >= VIIRS_SATURATION_K)
+    firms["is_saturated"] = (firms["instrument"].str.upper().isin(["VIIRS", "SNPP"])) & (firms["brightness"] >= VIIRS_SATURATION_K)
 
     firms = firms.sort_values(["datetime_utc", "satellite", "latitude"]).reset_index(drop=True)
     firms.insert(0, "detection_id", [f"F{i:03d}" for i in range(1, len(firms) + 1)])

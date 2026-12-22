@@ -1,16 +1,17 @@
 {
-  "checked_at_utc": "2026-12-21T15:40:05.023188+00:00",
+  "checked_at_utc": "2026-12-22T18:20:14.683146+00:00",
   "production_version": "v1",
-  "dataset_hash": "8e113bf7293d",
-  "recent_window_rows": 8790,
-  "recent_window_positives": 30,
+  "dataset_hash": "f9190af986b2",
+  "recent_window_rows": 8802,
+  "recent_window_positives": 42,
   "min_positives_required_for_retrain": 10,
   "retrain_decision": "rejected_validation_gate",
+  "adapted_dispatch_risk_weight": 0.75,
   "production_monitoring_metrics": {
-    "roc_auc": 0.8305,
-    "pr_auc": 0.0123,
-    "brier_score": 0.0037,
-    "mean_pred_prob": 0.0059
+    "roc_auc": 0.8203,
+    "pr_auc": 0.0357,
+    "brier_score": 0.0051,
+    "mean_pred_prob": 0.0077
   },
   "candidate_metrics": {
     "roc_auc": 0.0,
@@ -22,51 +23,51 @@
     "overall_drift_detected": true,
     "details": {
       "temp_max_c": {
-        "psi": 0.8256,
-        "ks_stat": 0.1716,
+        "psi": 0.8407,
+        "ks_stat": 0.1728,
         "ks_pvalue": 0.0,
-        "baseline_mean": 19.994,
-        "recent_mean": 19.09,
+        "baseline_mean": 20.008,
+        "recent_mean": 19.095,
         "status": "high_drift"
       },
       "rh_min_pct": {
-        "psi": 0.0562,
-        "ks_stat": 0.0523,
+        "psi": 0.0613,
+        "ks_stat": 0.0508,
         "ks_pvalue": 0.0,
-        "baseline_mean": 58.72,
-        "recent_mean": 57.478,
+        "baseline_mean": 58.596,
+        "recent_mean": 57.436,
         "status": "stable"
       },
       "wind_speed_max_kmh": {
-        "psi": 0.2569,
-        "ks_stat": 0.1967,
+        "psi": 0.2543,
+        "ks_stat": 0.1957,
         "ks_pvalue": 0.0,
-        "baseline_mean": 11.716,
-        "recent_mean": 13.578,
+        "baseline_mean": 11.73,
+        "recent_mean": 13.581,
         "status": "high_drift"
       },
       "rain_prev_7d_mm": {
-        "psi": 0.2486,
-        "ks_stat": 0.1152,
+        "psi": 0.2186,
+        "ks_stat": 0.1182,
         "ks_pvalue": 0.0,
-        "baseline_mean": 32.614,
-        "recent_mean": 29.363,
+        "baseline_mean": 32.484,
+        "recent_mean": 29.349,
         "status": "moderate_drift"
       },
       "soil_moisture_mean": {
-        "psi": 0.2104,
-        "ks_stat": 0.1845,
+        "psi": 0.2059,
+        "ks_stat": 0.1831,
         "ks_pvalue": 0.0,
-        "baseline_mean": 0.334,
+        "baseline_mean": 0.333,
         "recent_mean": 0.308,
         "status": "moderate_drift"
       },
       "vpd_max_kpa": {
-        "psi": 0.1343,
-        "ks_stat": 0.0792,
+        "psi": 0.1351,
+        "ks_stat": 0.0812,
         "ks_pvalue": 0.0,
-        "baseline_mean": 1.012,
-        "recent_mean": 0.956,
+        "baseline_mean": 1.017,
+        "recent_mean": 0.958,
         "status": "moderate_drift"
       }
     }

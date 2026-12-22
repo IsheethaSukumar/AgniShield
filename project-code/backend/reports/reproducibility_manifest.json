@@ -1,0 +1,171 @@
+{
+  "generated_utc": "2026-12-22T18:19:05.828739+00:00",
+  "random_seed": 42,
+  "file_count": 41,
+  "files": {
+    "Dataset\\raw\\firms_modis_c61_ooty_2019_2026.csv": {
+      "sha256": "0600be36178149889f1d55aed52d365619e069e485924eac294e27a343bb6127",
+      "bytes": 440
+    },
+    "Dataset\\raw\\firms_modis_c61_ooty_866818.csv": {
+      "sha256": "294bed07ca1cf19534ee7735d01bf3e40e8a890012db0589379173cd645364c2",
+      "bytes": 206
+    },
+    "Dataset\\raw\\firms_viirs_noaa20_375m_866819.csv": {
+      "sha256": "7babc86538c4fa820c5697d3eb3a353f989a0e4587c3b250be09ea26116838f7",
+      "bytes": 453
+    },
+    "Dataset\\raw\\firms_viirs_noaa20_ooty_2019_2026.csv": {
+      "sha256": "e214892560c161dc2c7c3206475f00c2cf26b008c1810a425a2d47bd6da202f6",
+      "bytes": 2532
+    },
+    "Dataset\\raw\\firms_viirs_noaa21_375m_866820.csv": {
+      "sha256": "8068dd3d65b30500cec8d762c1a6a98f9d84d08eec9e28e0ce03c2abf8d06846",
+      "bytes": 853
+    },
+    "Dataset\\raw\\firms_viirs_noaa21_ooty_2023_2026.csv": {
+      "sha256": "669149f5c4c49a500dc35453ba2dc56a4ea2ba6fe87822958b76839bf7488bc4",
+      "bytes": 1094
+    },
+    "Dataset\\raw\\firms_viirs_snpp_ooty_2016_2026.csv": {
+      "sha256": "50ecedb4e0a01cbb9f97c05bd1feb7dd213b284a4198b21784e1016a78ab04cc",
+      "bytes": 2380
+    },
+    "Dataset\\raw\\weather_dataset.csv": {
+      "sha256": "8e0020f3a8af5c8bdfaaf71387c9bb3520f477da59fc053f337d52f085fea459",
+      "bytes": 878452
+    },
+    "Dataset\\core_reference\\historical_transitions.csv": {
+      "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744",
+      "bytes": 422732
+    },
+    "Dataset\\core_reference\\resources.csv": {
+      "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b",
+      "bytes": 169
+    },
+    "Dataset\\core_reference\\terrain.csv": {
+      "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca",
+      "bytes": 183777
+    },
+    "Dataset\\core_reference\\weather.csv": {
+      "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab",
+      "bytes": 70857
+    },
+    "backend\\models\\blackout_transition_ensemble.joblib": {
+      "sha256": "be56d2e0ffab8b3e18637acdfa611dccd30529e52a6c5513893bd6facd07187e",
+      "bytes": 906363
+    },
+    "backend\\models\\engine1_best_model_v1.joblib": {
+      "sha256": "f74b6db92e30341e46363412c134102e99bc11eddb9ac6779f7cabd88e49b3e8",
+      "bytes": 240249
+    },
+    "backend\\models\\engine1_xgboost.json": {
+      "sha256": "4c2863954e4381f09039ab0c2acd0ddde2c1f7e256598afb4395ceda62f9e7b4",
+      "bytes": 113253
+    },
+    "backend\\models\\engine1_xgboost_v1.joblib": {
+      "sha256": "afb708aadd5f1ace2ec7eaa860e4fe6fc4888b529aca0d7ed684be3ac081513b",
+      "bytes": 124523
+    },
+    "backend\\models\\engine2_spread_xgb.json": {
+      "sha256": "86730d2985a8b716cd7b5bf745e4387b07994e961fb15d6615824d23c89e321a",
+      "bytes": 354838
+    },
+    "backend\\models\\engine2_spread_xgb_v1.joblib": {
+      "sha256": "f38698a49dd16e48c491dff53ddcb90bc8d04f03b7dad67c0dfea667bcbbbc39",
+      "bytes": 310183
+    },
+    "backend\\models\\registry.json": {
+      "sha256": "c5c735d5a3c2ebc7e599758d94fe8f610e00538ac4512fac29809e810d823f81",
+      "bytes": 2299
+    },
+    "backend\\src\\__init__.py": {
+      "sha256": "62ef6cec325d7eb83121182fb7fe3d7f3cdd79e9ffabd00945dd15290cc675a5",
+      "bytes": 59
+    },
+    "backend\\src\\adaptive_ai.py": {
+      "sha256": "00573cbaefefe8fc44a4e9df63a7b48de750245248e0b3ae5f0cc5d476e63180",
+      "bytes": 9231
+    },
+    "backend\\src\\blackout_clean.py": {
+      "sha256": "b925bbe56aa954ac6b7917a28eab4cd6c562bbb5d6b7de91b3f6a27f443f67e3",
+      "bytes": 8952
+    },
+    "backend\\src\\blackout_engine.py": {
+      "sha256": "d9181d91f2042cfeca8d795c326c6e75ea6034feab7af177b753f2abf309dd1f",
+      "bytes": 12595
+    },
+    "backend\\src\\blackout_pf.py": {
+      "sha256": "0d610c86fb49bb2f651d2fd35327e535070b8f817f110220ae5ca2e92ce426bd",
+      "bytes": 7633
+    },
+    "backend\\src\\config.py": {
+      "sha256": "f134d4531a60f59a597f1bab0076ff45058020e0c3ff286a83632fa69bb19b58",
+      "bytes": 4627
+    },
+    "backend\\src\\containment.py": {
+      "sha256": "2e7a31a75a0b8e6fdcbf948522098d3a088f6c14ba278cfdf5f68d04bdcbd94f",
+      "bytes": 13427
+    },
+    "backend\\src\\engine1_grid.py": {
+      "sha256": "bf3f8ca7b67f87b1d6d097cd51ac154301b19e3db871dac10fedb82d3c0e6dbb",
+      "bytes": 6578
+    },
+    "backend\\src\\engine1_xgboost.py": {
+      "sha256": "f3bacb3488b40b91ce66f94b62b66ccfa6aa8f4b8af97a971dfa9d87ea180e47",
+      "bytes": 15048
+    },
+    "backend\\src\\engine2_ca_physics.py": {
+      "sha256": "14048fe2698fcdac60919a71b4bc61ddb6ccd7b31ab613b0295174335430d718",
+      "bytes": 4009
+    },
+    "backend\\src\\engine2_spread_ml.py": {
+      "sha256": "1ed025abdd5cc40363329b2f96288b27567c43c45183efc8604820fcf3c0ccb3",
+      "bytes": 8551
+    },
+    "backend\\src\\explainability.py": {
+      "sha256": "cfa54e3f6c40634c167b4c8c45bd573705be4420327b18314dea72a13c786b04",
+      "bytes": 6242
+    },
+    "backend\\src\\ingest_data.py": {
+      "sha256": "00c8a77d3163b622ad617cba190ebe5640ff259ee7fc7133b9968469fc686120",
+      "bytes": 3578
+    },
+    "backend\\src\\step1_clean_firms.py": {
+      "sha256": "d49602ec5a92f85f4f63f6fed3e3dc79dec95dba9c864090808d05d7d17c04a7",
+      "bytes": 5161
+    },
+    "backend\\src\\step2_clean_weather.py": {
+      "sha256": "c6116116362232afa5f76c0d050030063d964136ebac33bb1f0582124ac6fa55",
+      "bytes": 2080
+    },
+    "backend\\src\\step3_integrate.py": {
+      "sha256": "ece337fa1bf006d8521f3dca7a81f6489b2520f850659905b20871503f7c3e75",
+      "bytes": 7440
+    },
+    "backend\\src\\step4_unify.py": {
+      "sha256": "cb2d2c0996f8ec37147603a4ea4410634198637e80c74e15fa13b739f3d700f8",
+      "bytes": 4593
+    },
+    "backend\\src\\step5_features.py": {
+      "sha256": "1e99371232a68c2a7001fec9146a3191f2b403bb76100a0888f191b721a669e0",
+      "bytes": 9881
+    },
+    "backend\\src\\step6_eda_map.py": {
+      "sha256": "a399966b1fb62885e6bfbd554f32cb286403de1853712f0368e31eae41a2e130",
+      "bytes": 3789
+    },
+    "backend\\src\\step6_eda_plots.py": {
+      "sha256": "72604edc18f507f4dc7177dcd4677c80c050291e8be826f864edd3c6b8a7a715",
+      "bytes": 7467
+    },
+    "backend\\src\\step7_split.py": {
+      "sha256": "ab35ae38b23e08bdeba10274363fcc67dacb638af3147a75df4ff15dc762fe3e",
+      "bytes": 4204
+    },
+    "backend\\src\\utils.py": {
+      "sha256": "10a904289ac39a25d0e3bc6f88697f0e9bc1af2ff32df51cd0ba2ccf9b1195e5",
+      "bytes": 3824
+    }
+  }
+}

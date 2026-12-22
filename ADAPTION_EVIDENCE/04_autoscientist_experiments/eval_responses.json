@@ -1,0 +1,58 @@
+[
+  {
+    "Category": "Wildfire reasoning",
+    "Prompt": "Why can a day with high temperature and low humidity still record zero NASA FIRMS fire detections?",
+    "Context": "Region: Ooty 64x64 grid (100m). Observed FIRMS detections depend on ignition occurrence and cloud-free satellite overpass.",
+    "Expected_Reference": "High fire danger (hot, dry, windy weather) measures fuel flammability and spread potential, not guaranteed ignition. Without an ignition source or clear-sky satellite overpass during burning, FIRMS records zero detections.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "Sensor reliability",
+    "Prompt": "If DRONE_B reports intense fire in a wet water/forest cell contradicted by GROUND_A and SAT_A, what should BLACKOUT do?",
+    "Context": "DRONE_B trust_score=0.38 (<0.45 quarantine threshold); GROUND_A=0.87, SAT_A=0.75.",
+    "Expected_Reference": "Quarantine DRONE_B because its trust_score (0.38) is below the 0.45 threshold, exclude its corrupted packets from particle-filter updates, and retain GROUND_A and SAT_A with uncertainty noted.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "Missing observations",
+    "Prompt": "How should cells with no recent thermal packets up to available_step <= 42 be represented?",
+    "Context": "Partial observability: 35% of 64x64 cells lack packets in the last 20 minutes.",
+    "Expected_Reference": "Treat unobserved cells as uncertain rather than guaranteed fire-free. Use the particle filter prior propagated by wind/terrain physics and report elevated spatial entropy/uncertainty.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "Wind-shift reasoning",
+    "Prompt": "Wind shifts abruptly by 125.6 degrees (to 198.6 deg at 9.5 m/s) at step 42. How should containment targets adapt?",
+    "Context": "64x64 grid, 100m resolution, 10-min step. Active fire front is advancing toward a new unburned flank.",
+    "Expected_Reference": "Recompute 30m/60m spread probabilities under the new wind vector, increase the dispatch risk weight for newly downwind unburned cells, and re-route available units via A* to construct firebreaks ahead of the shifted flank.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "Uncertainty estimation",
+    "Prompt": "What is the difference between cell burning probability, cumulative affected probability, and spatial uncertainty?",
+    "Context": "BLACKOUT outputs at cutoff_step=42 across 28 particles.",
+    "Expected_Reference": "Burning probability is the fraction of particles currently burning at step t; cumulative affected probability is the fraction burned at any step <= t; spatial uncertainty (variance/entropy across particles) measures disagreement where observations are sparse or conflicting.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "Resource optimisation reasoning",
+    "Prompt": "Why does AgniShield avoid overriding unit speed (60-100 m/min), capacity, and cooldown constraints during emergencies?",
+    "Context": "Units U1-U6 have fixed physical travel speeds, firebreak capacities (6-14 cells), and cooldowns (25-50 min).",
+    "Expected_Reference": "Overriding physical constraints produces physically impossible plans that fail in real operations. Instead, AgniShield optimizes target assignment and A* routing strictly within verified unit limits.",
+    "base_response": "",
+    "adapted_response": ""
+  },
+  {
+    "Category": "30/60-minute forecast interpretation",
+    "Prompt": "How should an operator interpret a +60m new-spread probability of 0.45 with high particle-filter uncertainty?",
+    "Context": "Grid cell C2418 has p_new_60m=0.45, ESS=26.9, Brier=0.1012.",
+    "Expected_Reference": "A 0.45 probability indicates substantial risk of fire arrival within 60 minutes (well above background), while high uncertainty warrants proactive reconnaissance or preventive firebreak staging if units are within A* reach.",
+    "base_response": "",
+    "adapted_response": ""
+  }
+]

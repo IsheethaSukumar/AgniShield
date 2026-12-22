@@ -1,0 +1,1525 @@
+{
+  "transition_ensemble_metrics": {
+    "train_rows": 9639,
+    "test_rows": 2481,
+    "positive_rate": 0.1969,
+    "xgb_roc_auc": 0.8425,
+    "hgb_roc_auc": 0.8408,
+    "ensemble_roc_auc": 0.8424,
+    "ensemble_pr_auc": 0.5934,
+    "ensemble_f1_at_05": 0.514,
+    "ensemble_brier": 0.1107,
+    "ensemble_log_loss": 0.3566,
+    "ensemble_ece": 0.0144
+  },
+  "cal01_cutoff_validation": [
+    {
+      "cutoff_step": 18,
+      "wind_speed_ms": 6.975,
+      "wind_from_deg": 73.3,
+      "wind_shift_detected": false,
+      "roc_auc_3": 0.8131,
+      "pr_auc_3": 0.0596,
+      "roc_auc_6": 0.7766,
+      "pr_auc_6": 0.1188,
+      "brier_6": 0.0552,
+      "log_loss_6": 0.2253,
+      "ece_6": 0.0582
+    },
+    {
+      "cutoff_step": 30,
+      "wind_speed_ms": 9.139,
+      "wind_from_deg": 192.6,
+      "wind_shift_detected": true,
+      "roc_auc_3": 0.6876,
+      "pr_auc_3": 0.0641,
+      "roc_auc_6": 0.6839,
+      "pr_auc_6": 0.114,
+      "brier_6": 0.089,
+      "log_loss_6": 0.4168,
+      "ece_6": 0.0911
+    },
+    {
+      "cutoff_step": 42,
+      "wind_speed_ms": 9.517,
+      "wind_from_deg": 198.6,
+      "wind_shift_detected": true,
+      "roc_auc_3": 0.5557,
+      "pr_auc_3": 0.0646,
+      "roc_auc_6": 0.5581,
+      "pr_auc_6": 0.1122,
+      "brier_6": 0.1201,
+      "log_loss_6": 0.7827,
+      "ece_6": 0.114
+    },
+    {
+      "cutoff_step": 54,
+      "wind_speed_ms": 8.558,
+      "wind_from_deg": 29.3,
+      "wind_shift_detected": true,
+      "roc_auc_3": 0.5672,
+      "pr_auc_3": 0.0626,
+      "roc_auc_6": 0.5774,
+      "pr_auc_6": 0.117,
+      "brier_6": 0.1201,
+      "log_loss_6": 0.7801,
+      "ece_6": 0.1114
+    },
+    {
+      "cutoff_step": 66,
+      "wind_speed_ms": 7.383,
+      "wind_from_deg": 24.5,
+      "wind_shift_detected": true,
+      "roc_auc_3": 0.5328,
+      "pr_auc_3": 0.0607,
+      "roc_auc_6": 0.5107,
+      "pr_auc_6": 0.0959,
+      "brier_6": 0.1215,
+      "log_loss_6": 0.8607,
+      "ece_6": 0.1255
+    }
+  ],
+  "cal01_mean_roc_auc_6": 0.6213,
+  "cal01_mean_pr_auc_6": 0.1116,
+  "cal01_mean_brier_6": 0.1012,
+  "cal01_mean_ece_6": 0.1,
+  "sensor_trust_and_pf_cutoff_42": {
+    "CAL01": {
+      "sensors": {
+        "DRONE_A": {
+          "source_id": "DRONE_A",
+          "packet_count": 2135,
+          "mean_quality_hint": 0.789,
+          "agreement_with_physics": 0.912,
+          "trust_score": 0.844,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "DRONE_B": {
+          "source_id": "DRONE_B",
+          "packet_count": 2601,
+          "mean_quality_hint": 0.747,
+          "agreement_with_physics": 0.82,
+          "trust_score": 0.638,
+          "quarantined": false,
+          "status": "DEGRADED"
+        },
+        "GROUND_A": {
+          "source_id": "GROUND_A",
+          "packet_count": 3206,
+          "mean_quality_hint": 0.78,
+          "agreement_with_physics": 0.911,
+          "trust_score": 0.866,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "SAT_A": {
+          "source_id": "SAT_A",
+          "packet_count": 2017,
+          "mean_quality_hint": 0.792,
+          "agreement_with_physics": 0.933,
+          "trust_score": 0.749,
+          "quarantined": false,
+          "status": "TRUSTED"
+        }
+      },
+      "particle_filter": {
+        "n_particles": 28,
+        "resample_events": 0,
+        "effective_sample_size": 26.93,
+        "quarantined_sources": []
+      }
+    },
+    "BLIND01": {
+      "sensors": {
+        "DRONE_A": {
+          "source_id": "DRONE_A",
+          "packet_count": 2116,
+          "mean_quality_hint": 0.789,
+          "agreement_with_physics": 0.918,
+          "trust_score": 0.845,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "DRONE_B": {
+          "source_id": "DRONE_B",
+          "packet_count": 2588,
+          "mean_quality_hint": 0.739,
+          "agreement_with_physics": 0.842,
+          "trust_score": 0.64,
+          "quarantined": false,
+          "status": "DEGRADED"
+        },
+        "GROUND_A": {
+          "source_id": "GROUND_A",
+          "packet_count": 3178,
+          "mean_quality_hint": 0.784,
+          "agreement_with_physics": 0.892,
+          "trust_score": 0.864,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "SAT_A": {
+          "source_id": "SAT_A",
+          "packet_count": 2065,
+          "mean_quality_hint": 0.797,
+          "agreement_with_physics": 0.921,
+          "trust_score": 0.748,
+          "quarantined": false,
+          "status": "TRUSTED"
+        }
+      },
+      "particle_filter": {
+        "n_particles": 28,
+        "resample_events": 0,
+        "effective_sample_size": 27.19,
+        "quarantined_sources": []
+      }
+    },
+    "BLIND02": {
+      "sensors": {
+        "DRONE_A": {
+          "source_id": "DRONE_A",
+          "packet_count": 2108,
+          "mean_quality_hint": 0.787,
+          "agreement_with_physics": 0.902,
+          "trust_score": 0.841,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "DRONE_B": {
+          "source_id": "DRONE_B",
+          "packet_count": 2604,
+          "mean_quality_hint": 0.731,
+          "agreement_with_physics": 0.83,
+          "trust_score": 0.635,
+          "quarantined": false,
+          "status": "DEGRADED"
+        },
+        "GROUND_A": {
+          "source_id": "GROUND_A",
+          "packet_count": 3238,
+          "mean_quality_hint": 0.783,
+          "agreement_with_physics": 0.898,
+          "trust_score": 0.864,
+          "quarantined": false,
+          "status": "TRUSTED"
+        },
+        "SAT_A": {
+          "source_id": "SAT_A",
+          "packet_count": 2095,
+          "mean_quality_hint": 0.798,
+          "agreement_with_physics": 0.938,
+          "trust_score": 0.752,
+          "quarantined": false,
+          "status": "TRUSTED"
+        }
+      },
+      "particle_filter": {
+        "n_particles": 28,
+        "resample_events": 0,
+        "effective_sample_size": 27.07,
+        "quarantined_sources": []
+      }
+    }
+  },
+  "cutoff_42_wind_shift_and_containment": [
+    {
+      "scenario_id": "CAL01",
+      "cutoff_step": 42,
+      "wind_info": {
+        "wind_speed_ms": 9.517,
+        "wind_from_deg": 198.6,
+        "wind_shift_detected": true,
+        "shift_deg": 125.6,
+        "temp_c": 27.73,
+        "humidity_pct": 42.45
+      },
+      "predicted_new_affected_6_gt_30pct": 535,
+      "containment_comparison": {
+        "no_intervention": {
+          "burned_cells": 1177,
+          "burned_ha": 1177,
+          "containment_time_min": 180,
+          "resource_consumption_cells": 0,
+          "total_unit_travel_km": 0.0
+        },
+        "random_dispatch": {
+          "burned_cells": 1188,
+          "burned_ha": 1188,
+          "containment_time_min": 150,
+          "resource_consumption_cells": 7,
+          "total_unit_travel_km": 86.11
+        },
+        "baseline": {
+          "burned_cells": 971,
+          "burned_ha": 971,
+          "containment_time_min": 80,
+          "resource_consumption_cells": 30,
+          "total_unit_travel_km": 27.0
+        },
+        "agnishield_adaptive": {
+          "burned_cells": 999,
+          "burned_ha": 999,
+          "containment_time_min": 90,
+          "resource_consumption_cells": 24,
+          "total_unit_travel_km": 33.71,
+          "decision_logs": [
+            {
+              "tick": 1,
+              "unit_id": "U1",
+              "target": [
+                1,
+                13
+              ],
+              "moved_to": [
+                1,
+                9
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.51) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U2",
+              "target": [
+                8,
+                43
+              ],
+              "moved_to": [
+                3,
+                55
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.25) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U3",
+              "target": [
+                48,
+                29
+              ],
+              "moved_to": [
+                58,
+                7
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.25) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U4",
+              "target": [
+                36,
+                50
+              ],
+              "moved_to": [
+                53,
+                59
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.23) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U5",
+              "target": [
+                17,
+                14
+              ],
+              "moved_to": [
+                5,
+                26
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.82) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U6",
+              "target": [
+                29,
+                10
+              ],
+              "moved_to": [
+                30,
+                8
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.23) & 60m risk (0.0)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U1",
+              "target": [
+                18,
+                13
+              ],
+              "moved_to": [
+                10,
+                11
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.87) & 60m risk (0.57)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U2",
+              "target": [
+                17,
+                55
+              ],
+              "moved_to": [
+                11,
+                55
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.56) & 60m risk (0.8)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U3",
+              "target": [
+                47,
+                16
+              ],
+              "moved_to": [
+                51,
+                14
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.41) & 60m risk (0.63)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U4",
+              "target": [
+                52,
+                50
+              ],
+              "moved_to": [
+                52,
+                50
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.52) & 60m risk (0.2)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U5",
+              "target": [
+                16,
+                36
+              ],
+              "moved_to": [
+                11,
+                32
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.73) & 60m risk (0.07)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U6",
+              "target": [
+                29,
+                9
+              ],
+              "moved_to": [
+                29,
+                9
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.79) & 60m risk (0.47)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U1",
+              "target": [
+                24,
+                15
+              ],
+              "moved_to": [
+                19,
+                14
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.35) & 60m risk (0.7)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U2",
+              "target": [
+                8,
+                58
+              ],
+              "moved_to": [
+                8,
+                58
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.09) & 60m risk (0.83)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U3",
+              "target": [
+                47,
+                15
+              ],
+              "moved_to": [
+                47,
+                15
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.89) & 60m risk (0.27)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U4",
+              "target": [
+                36,
+                53
+              ],
+              "moved_to": [
+                42,
+                53
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.46) & 60m risk (0.07)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U5",
+              "target": [
+                1,
+                31
+              ],
+              "moved_to": [
+                5,
+                32
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.73) & 60m risk (0.17)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U6",
+              "target": [
+                28,
+                10
+              ],
+              "moved_to": [
+                28,
+                10
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.13) & 60m risk (0.57)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U1",
+              "target": [
+                22,
+                42
+              ],
+              "moved_to": [
+                19,
+                23
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.79) & 60m risk (0.6)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U2",
+              "target": [
+                11,
+                61
+              ],
+              "moved_to": [
+                11,
+                61
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.54) & 60m risk (0.03)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U3",
+              "target": [
+                45,
+                18
+              ],
+              "moved_to": [
+                45,
+                18
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.08) & 60m risk (0.4)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U4",
+              "target": [
+                49,
+                39
+              ],
+              "moved_to": [
+                46,
+                43
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.53) & 60m risk (0.3)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U5",
+              "target": [
+                8,
+                39
+              ],
+              "moved_to": [
+                8,
+                38
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.17) & 60m risk (0.2)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U6",
+              "target": [
+                41,
+                18
+              ],
+              "moved_to": [
+                36,
+                16
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.22) & 60m risk (0.33)"
+            },
+            {
+              "tick": 5,
+              "unit_id": "U1",
+              "target": [
+                24,
+                34
+              ],
+              "moved_to": [
+                23,
+                32
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.41) & 60m risk (0.53)"
+            }
+          ],
+          "recommended_firebreaks": [
+            {
+              "row": 17,
+              "col": 14,
+              "priority_score": 2.821
+            },
+            {
+              "row": 25,
+              "col": 36,
+              "priority_score": 2.682
+            },
+            {
+              "row": 24,
+              "col": 30,
+              "priority_score": 2.675
+            },
+            {
+              "row": 1,
+              "col": 13,
+              "priority_score": 2.507
+            },
+            {
+              "row": 21,
+              "col": 13,
+              "priority_score": 2.487
+            },
+            {
+              "row": 28,
+              "col": 36,
+              "priority_score": 2.391
+            }
+          ]
+        },
+        "cells_saved_vs_no_intervention": 178,
+        "cells_saved_vs_random": 189,
+        "cells_saved_vs_baseline": -28,
+        "pct_reduction_vs_no_intervention": 15.12,
+        "pct_reduction_vs_baseline": -2.88
+      }
+    },
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 42,
+      "wind_info": {
+        "wind_speed_ms": 8.635,
+        "wind_from_deg": 240.3,
+        "wind_shift_detected": true,
+        "shift_deg": 163.7,
+        "temp_c": 27.66,
+        "humidity_pct": 39.69
+      },
+      "predicted_new_affected_6_gt_30pct": 572,
+      "containment_comparison": {
+        "no_intervention": {
+          "burned_cells": 1165,
+          "burned_ha": 1165,
+          "containment_time_min": 180,
+          "resource_consumption_cells": 0,
+          "total_unit_travel_km": 0.0
+        },
+        "random_dispatch": {
+          "burned_cells": 1231,
+          "burned_ha": 1231,
+          "containment_time_min": 180,
+          "resource_consumption_cells": 19,
+          "total_unit_travel_km": 98.41
+        },
+        "baseline": {
+          "burned_cells": 993,
+          "burned_ha": 993,
+          "containment_time_min": 90,
+          "resource_consumption_cells": 35,
+          "total_unit_travel_km": 34.44
+        },
+        "agnishield_adaptive": {
+          "burned_cells": 1028,
+          "burned_ha": 1028,
+          "containment_time_min": 110,
+          "resource_consumption_cells": 30,
+          "total_unit_travel_km": 40.9,
+          "decision_logs": [
+            {
+              "tick": 1,
+              "unit_id": "U1",
+              "target": [
+                4,
+                0
+              ],
+              "moved_to": [
+                4,
+                0
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.86) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U2",
+              "target": [
+                21,
+                57
+              ],
+              "moved_to": [
+                8,
+                60
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.58) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U3",
+              "target": [
+                45,
+                20
+              ],
+              "moved_to": [
+                58,
+                7
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.55) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U4",
+              "target": [
+                54,
+                42
+              ],
+              "moved_to": [
+                58,
+                53
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.4) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U5",
+              "target": [
+                13,
+                29
+              ],
+              "moved_to": [
+                6,
+                31
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (3.31) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U6",
+              "target": [
+                24,
+                14
+              ],
+              "moved_to": [
+                27,
+                8
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.69) & 60m risk (0.0)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U1",
+              "target": [
+                17,
+                14
+              ],
+              "moved_to": [
+                13,
+                9
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.75) & 60m risk (0.87)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U2",
+              "target": [
+                13,
+                59
+              ],
+              "moved_to": [
+                13,
+                59
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.73) & 60m risk (0.43)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U3",
+              "target": [
+                46,
+                21
+              ],
+              "moved_to": [
+                53,
+                14
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.5) & 60m risk (0.67)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U4",
+              "target": [
+                43,
+                36
+              ],
+              "moved_to": [
+                49,
+                43
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.4) & 60m risk (0.9)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U5",
+              "target": [
+                13,
+                28
+              ],
+              "moved_to": [
+                12,
+                27
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.8) & 60m risk (0.37)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U6",
+              "target": [
+                20,
+                13
+              ],
+              "moved_to": [
+                20,
+                13
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.8) & 60m risk (0.57)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U1",
+              "target": [
+                9,
+                2
+              ],
+              "moved_to": [
+                9,
+                2
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.29) & 60m risk (0.73)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U2",
+              "target": [
+                20,
+                57
+              ],
+              "moved_to": [
+                20,
+                57
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.01) & 60m risk (0.53)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U3",
+              "target": [
+                53,
+                16
+              ],
+              "moved_to": [
+                53,
+                16
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.04) & 60m risk (0.53)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U4",
+              "target": [
+                50,
+                34
+              ],
+              "moved_to": [
+                50,
+                34
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.58) & 60m risk (0.6)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U5",
+              "target": [
+                16,
+                16
+              ],
+              "moved_to": [
+                16,
+                21
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.02) & 60m risk (0.8)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U6",
+              "target": [
+                19,
+                13
+              ],
+              "moved_to": [
+                19,
+                13
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.04) & 60m risk (0.6)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U1",
+              "target": [
+                39,
+                11
+              ],
+              "moved_to": [
+                18,
+                4
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.02) & 60m risk (0.67)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U2",
+              "target": [
+                18,
+                49
+              ],
+              "moved_to": [
+                18,
+                49
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.02) & 60m risk (0.5)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U3",
+              "target": [
+                49,
+                11
+              ],
+              "moved_to": [
+                49,
+                11
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.34) & 60m risk (0.27)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U4",
+              "target": [
+                44,
+                35
+              ],
+              "moved_to": [
+                44,
+                35
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.96) & 60m risk (0.33)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U5",
+              "target": [
+                15,
+                17
+              ],
+              "moved_to": [
+                15,
+                17
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.99) & 60m risk (0.17)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U6",
+              "target": [
+                27,
+                35
+              ],
+              "moved_to": [
+                22,
+                21
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.38) & 60m risk (0.23)"
+            },
+            {
+              "tick": 5,
+              "unit_id": "U1",
+              "target": [
+                36,
+                20
+              ],
+              "moved_to": [
+                27,
+                12
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.67) & 60m risk (0.0)"
+            }
+          ],
+          "recommended_firebreaks": [
+            {
+              "row": 13,
+              "col": 29,
+              "priority_score": 3.305
+            },
+            {
+              "row": 23,
+              "col": 41,
+              "priority_score": 3.162
+            },
+            {
+              "row": 4,
+              "col": 0,
+              "priority_score": 2.86
+            },
+            {
+              "row": 24,
+              "col": 14,
+              "priority_score": 2.688
+            },
+            {
+              "row": 21,
+              "col": 57,
+              "priority_score": 2.582
+            },
+            {
+              "row": 45,
+              "col": 20,
+              "priority_score": 2.548
+            }
+          ]
+        },
+        "cells_saved_vs_no_intervention": 137,
+        "cells_saved_vs_random": 203,
+        "cells_saved_vs_baseline": -35,
+        "pct_reduction_vs_no_intervention": 11.76,
+        "pct_reduction_vs_baseline": -3.52
+      }
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 42,
+      "wind_info": {
+        "wind_speed_ms": 9.063,
+        "wind_from_deg": 324.2,
+        "wind_shift_detected": true,
+        "shift_deg": -112.4,
+        "temp_c": 26.9,
+        "humidity_pct": 41.9
+      },
+      "predicted_new_affected_6_gt_30pct": 440,
+      "containment_comparison": {
+        "no_intervention": {
+          "burned_cells": 1251,
+          "burned_ha": 1251,
+          "containment_time_min": 180,
+          "resource_consumption_cells": 0,
+          "total_unit_travel_km": 0.0
+        },
+        "random_dispatch": {
+          "burned_cells": 1197,
+          "burned_ha": 1197,
+          "containment_time_min": 180,
+          "resource_consumption_cells": 11,
+          "total_unit_travel_km": 99.74
+        },
+        "baseline": {
+          "burned_cells": 983,
+          "burned_ha": 983,
+          "containment_time_min": 110,
+          "resource_consumption_cells": 37,
+          "total_unit_travel_km": 49.5
+        },
+        "agnishield_adaptive": {
+          "burned_cells": 968,
+          "burned_ha": 968,
+          "containment_time_min": 90,
+          "resource_consumption_cells": 31,
+          "total_unit_travel_km": 35.3,
+          "decision_logs": [
+            {
+              "tick": 1,
+              "unit_id": "U1",
+              "target": [
+                13,
+                29
+              ],
+              "moved_to": [
+                7,
+                9
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (3.03) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U2",
+              "target": [
+                10,
+                54
+              ],
+              "moved_to": [
+                8,
+                56
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.13) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U3",
+              "target": [
+                45,
+                21
+              ],
+              "moved_to": [
+                58,
+                7
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.96) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U4",
+              "target": [
+                46,
+                52
+              ],
+              "moved_to": [
+                53,
+                56
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.53) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U5",
+              "target": [
+                5,
+                33
+              ],
+              "moved_to": [
+                5,
+                33
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.46) & 60m risk (0.0)"
+            },
+            {
+              "tick": 1,
+              "unit_id": "U6",
+              "target": [
+                41,
+                4
+              ],
+              "moved_to": [
+                40,
+                3
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (3.15) & 60m risk (0.0)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U1",
+              "target": [
+                2,
+                6
+              ],
+              "moved_to": [
+                2,
+                6
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.4) & 60m risk (0.03)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U2",
+              "target": [
+                10,
+                37
+              ],
+              "moved_to": [
+                8,
+                48
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (1.97) & 60m risk (0.7)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U3",
+              "target": [
+                51,
+                13
+              ],
+              "moved_to": [
+                51,
+                13
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.31) & 60m risk (0.3)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U4",
+              "target": [
+                46,
+                42
+              ],
+              "moved_to": [
+                49,
+                46
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.03) & 60m risk (0.97)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U5",
+              "target": [
+                13,
+                28
+              ],
+              "moved_to": [
+                11,
+                29
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.95) & 60m risk (0.27)"
+            },
+            {
+              "tick": 2,
+              "unit_id": "U6",
+              "target": [
+                44,
+                12
+              ],
+              "moved_to": [
+                43,
+                11
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.84) & 60m risk (0.67)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U1",
+              "target": [
+                5,
+                6
+              ],
+              "moved_to": [
+                5,
+                6
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.99) & 60m risk (0.57)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U2",
+              "target": [
+                11,
+                48
+              ],
+              "moved_to": [
+                11,
+                48
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.34) & 60m risk (0.2)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U3",
+              "target": [
+                45,
+                20
+              ],
+              "moved_to": [
+                45,
+                20
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.68) & 60m risk (0.87)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U4",
+              "target": [
+                47,
+                43
+              ],
+              "moved_to": [
+                47,
+                43
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.27) & 60m risk (0.67)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U5",
+              "target": [
+                29,
+                39
+              ],
+              "moved_to": [
+                17,
+                32
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (2.28) & 60m risk (0.23)"
+            },
+            {
+              "tick": 3,
+              "unit_id": "U6",
+              "target": [
+                39,
+                13
+              ],
+              "moved_to": [
+                39,
+                13
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.29) & 60m risk (0.07)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U1",
+              "target": [
+                25,
+                14
+              ],
+              "moved_to": [
+                14,
+                8
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (1.78) & 60m risk (0.37)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U2",
+              "target": [
+                18,
+                48
+              ],
+              "moved_to": [
+                18,
+                48
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.9) & 60m risk (0.2)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U3",
+              "target": [
+                48,
+                21
+              ],
+              "moved_to": [
+                48,
+                21
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.94) & 60m risk (0.73)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U4",
+              "target": [
+                35,
+                44
+              ],
+              "moved_to": [
+                37,
+                44
+              ],
+              "action": "astar_en_route",
+              "reason": "High outward spread (1.71) & 60m risk (0.97)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U5",
+              "target": [
+                14,
+                30
+              ],
+              "moved_to": [
+                14,
+                30
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (1.62) & 60m risk (0.73)"
+            },
+            {
+              "tick": 4,
+              "unit_id": "U6",
+              "target": [
+                32,
+                7
+              ],
+              "moved_to": [
+                32,
+                7
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.0) & 60m risk (0.5)"
+            },
+            {
+              "tick": 5,
+              "unit_id": "U1",
+              "target": [
+                24,
+                15
+              ],
+              "moved_to": [
+                23,
+                15
+              ],
+              "action": "contained_firebreak",
+              "reason": "High outward spread (2.54) & 60m risk (0.17)"
+            }
+          ],
+          "recommended_firebreaks": [
+            {
+              "row": 41,
+              "col": 4,
+              "priority_score": 3.152
+            },
+            {
+              "row": 13,
+              "col": 29,
+              "priority_score": 3.031
+            },
+            {
+              "row": 45,
+              "col": 21,
+              "priority_score": 2.96
+            },
+            {
+              "row": 29,
+              "col": 37,
+              "priority_score": 2.771
+            },
+            {
+              "row": 27,
+              "col": 40,
+              "priority_score": 2.662
+            },
+            {
+              "row": 46,
+              "col": 52,
+              "priority_score": 2.534
+            }
+          ]
+        },
+        "cells_saved_vs_no_intervention": 283,
+        "cells_saved_vs_random": 229,
+        "cells_saved_vs_baseline": 15,
+        "pct_reduction_vs_no_intervention": 22.62,
+        "pct_reduction_vs_baseline": 1.53
+      }
+    }
+  ],
+  "predictions_file": "D:\\Ooty Hacks\\AgniShield\\project-code\\Dataset\\processed\\blackout_predictions.csv"
+}

@@ -19,6 +19,7 @@ from .ingest_data import fetch_firms_nrt, fetch_open_meteo_forecast
 
 REGISTRY_PATH = MODELS_DIR / "registry.json"
 ADAPTIVE_STATUS_PATH = REPORTS_DIR / "adaptive_ai_status.json"
+ADAPTATION_LOG_PATH = REPORTS_DIR / "adaptation_log.json"
 
 DRIFT_FEATURES = [
     "temp_max_c", "rh_min_pct", "wind_speed_max_kmh",
@@ -167,6 +168,7 @@ def run_adaptive_cycle(
         "recent_window_positives": new_positives,
         "min_positives_required_for_retrain": 10,
         "retrain_decision": candidate_decision,
+        "adapted_dispatch_risk_weight": 0.75 if drift["overall_drift_detected"] else 0.50,
         "production_monitoring_metrics": prod_metrics,
         "candidate_metrics": candidate_metrics,
         "feature_drift": drift,
@@ -176,4 +178,31 @@ def run_adaptive_cycle(
         },
     }
     status_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
+
+    # Append immutable adaptation log entry
+    log_entries = json.loads(ADAPTATION_LOG_PATH.read_text(encoding="utf-8")) if ADAPTATION_LOG_PATH.exists() else []
+    log_entries.append({
+        "timestamp_utc": status["checked_at_utc"],
+        "production_version": status["production_version"],
+        "drift_detected": drift["overall_drift_detected"],
+        "retrain_decision": candidate_decision,
+        "adapted_dispatch_risk_weight": status["adapted_dispatch_risk_weight"],
+        "brier_score": prod_metrics["brier_score"],
+    })
+    ADAPTATION_LOG_PATH.write_text(json.dumps(log_entries[-50:], indent=2), encoding="utf-8")
     return status
+
+
+def rollback_production_model(registry_path: Path = REGISTRY_PATH) -> dict:
+    """Safely roll back production_version to the previous registered version if available."""
+    if not registry_path.exists():
+        return {"rolled_back": False, "reason": "registry_not_found"}
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    versions = registry.get("versions", [])
+    cur = registry.get("production_version", "v1")
+    if len(versions) < 2:
+        return {"rolled_back": False, "production_version": cur, "reason": "already_at_initial_v1"}
+    prev = versions[-2]["version"]
+    registry["production_version"] = prev
+    registry_path.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+    return {"rolled_back": True, "previous_version": cur, "production_version": prev}
