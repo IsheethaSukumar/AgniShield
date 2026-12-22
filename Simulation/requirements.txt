@@ -1,0 +1,5 @@
+# Offline-friendly dependencies for AgniShield Simulation module
+# (Pillow is automatically installed with matplotlib and used for simulation.gif export)
+numpy>=1.24.0
+matplotlib>=3.7.0
+pandas>=2.0.0
